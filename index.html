@@ -1,0 +1,3982 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Disney Summit: The Unraveling</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;0,900;1,400;1,600&family=Crimson+Pro:ital,wght@0,300;0,400;0,600;1,300;1,400&display=swap" rel="stylesheet" />
+<script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<style>
+/* ═══════════════════════════════════════════════════════════
+   DISNEY SUMMIT — Art Deco Storybook
+
+   Direction: 1930s Disney golden age × formal diplomatic record
+   Ground: deep forest emerald (#0e2012) — theater velvet
+   Surface: warm parchment (#f4e6c0) — diplomatic transcript pages
+   Accent: antique gold (#c4913c) — gilt lettering
+   Type: Playfair Display (display) + Crimson Pro (body)
+═══════════════════════════════════════════════════════════ */
+
+/* ── Tokens ──────────────────────────────────────────────── */
+:root {
+  --bg:           #0e2012;
+  --bg-deep:      #091509;
+  --bg-mid:       #162a1a;
+  --bg-card:      rgba(255,255,255,0.04);
+  --bg-card-h:    rgba(255,255,255,0.07);
+
+  --parch:        #f4e6c0;
+  --parch-aged:   #ecdbb0;
+  --parch-dark:   #e0cfa0;
+  --parch-deep:   #d4bf8c;
+
+  --gold:         #c4913c;
+  --gold-light:   #daa84e;
+  --gold-bright:  #e8c56a;
+  --gold-dim:     #6a5020;
+  --gold-border:  rgba(196,145,60,0.30);
+  --gold-border-b:rgba(196,145,60,0.60);
+
+  --crimson:      #7a1818;
+  --crimson-l:    #a82020;
+  --crimson-bg:   rgba(122,24,24,0.10);
+  --crimson-border:rgba(122,24,24,0.35);
+
+  --royal:        #1b3560;
+  --royal-l:      #254880;
+  --royal-bg:     rgba(27,53,96,0.10);
+  --royal-border: rgba(27,53,96,0.35);
+
+  --neutral:      #4a3818;
+  --neutral-bg:   rgba(74,56,24,0.12);
+  --neutral-border:rgba(74,56,24,0.35);
+
+  --ink:          #1c1208;
+  --ink-mid:      #4a3818;
+  --ink-dim:      #7a6040;
+  --ink-faint:    #b0965a;
+
+  --font-display: 'Playfair Display', Georgia, serif;
+  --font-body:    'Crimson Pro', Georgia, serif;
+
+  --radius-sm:    4px;
+  --radius:       8px;
+  --radius-lg:    12px;
+}
+
+/* ── Reset ───────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body, #root {
+  height: 100%;
+  width: 100%;
+  font-family: var(--font-body);
+  background: var(--bg);
+  color: var(--parch);
+}
+
+/* ── Dark ground texture (theater velvet) ────────────────── */
+.ground {
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 80% 60% at 20% 0%,   rgba(28,56,28,0.9) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 50% at 80% 100%, rgba(14,32,14,0.7) 0%, transparent 50%),
+    var(--bg);
+  z-index: 0;
+}
+/* Subtle linen weave on dark areas */
+.ground::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    repeating-linear-gradient(0deg,   rgba(255,255,255,0.012) 0, rgba(255,255,255,0.012) 1px, transparent 1px, transparent 3px),
+    repeating-linear-gradient(90deg,  rgba(255,255,255,0.008) 0, rgba(255,255,255,0.008) 1px, transparent 1px, transparent 4px);
+  pointer-events: none;
+}
+
+/* ── Typography ──────────────────────────────────────────── */
+h1, h2, h3, h4 { font-family: var(--font-display); letter-spacing: 0.02em; }
+.small-caps {
+  font-family: var(--font-body);
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--ink-dim);
+}
+
+/* ── Art Deco Divider ────────────────────────────────────── */
+.deco-divider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--gold-dim);
+  font-size: 9px;
+  margin: 4px 0;
+}
+.deco-divider::before,
+.deco-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--gold-border);
+}
+
+/* ── Parchment panel ─────────────────────────────────────── */
+.parchment {
+  background: var(--parch);
+  color: var(--ink);
+}
+/* Aged parchment noise */
+.parchment-texture {
+  background:
+    var(--parch)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+}
+
+/* Art Deco double border */
+.deco-border {
+  border: 1px solid var(--gold-border-b);
+  box-shadow: inset 0 0 0 3px var(--bg-deep), inset 0 0 0 4px var(--gold-border);
+}
+
+/* ── Scrollbar ───────────────────────────────────────────── */
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(196,145,60,0.2); border-radius: 2px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(196,145,60,0.4); }
+
+/* ── Buttons ─────────────────────────────────────────────── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 20px;
+  border: none;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  transition: all 0.18s;
+}
+.btn-gold {
+  background: linear-gradient(135deg, #a0731e 0%, #c4913c 45%, #daa84e 55%, #a0731e 100%);
+  background-size: 200% 100%;
+  color: #1a0e00;
+  border: 1px solid rgba(160,115,30,0.6);
+}
+.btn-gold:hover {
+  background-position: 100%;
+  box-shadow: 0 2px 16px rgba(196,145,60,0.35);
+  transform: translateY(-1px);
+}
+.btn-gold:disabled { opacity: 0.4; cursor: not-allowed; transform: none; box-shadow: none; }
+.btn-ghost {
+  background: transparent;
+  color: var(--ink-faint);
+  border: 1px solid var(--gold-border);
+}
+.btn-ghost:hover { color: var(--parch); border-color: var(--gold-border-b); background: rgba(196,145,60,0.06); }
+
+/* ── Badges ──────────────────────────────────────────────── */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 7px;
+  border-radius: 2px;
+  font-family: var(--font-body);
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+/* On dark (nav/topbar) */
+.badge-hero    { background: var(--royal-bg);   color: #6a9ad4; border: 1px solid var(--royal-border); }
+.badge-villain { background: var(--crimson-bg); color: #c46060; border: 1px solid var(--crimson-border); }
+.badge-neutral { background: var(--neutral-bg); color: #c09050; border: 1px solid var(--neutral-border); }
+/* On parchment — same-element modifier */
+.badge-hero.on-parch    { background: rgba(27,53,96,0.12);  color: var(--royal);   border-color: rgba(27,53,96,0.4); }
+.badge-villain.on-parch { background: rgba(122,24,24,0.12); color: var(--crimson); border-color: rgba(122,24,24,0.4); }
+.badge-neutral.on-parch { background: rgba(74,56,24,0.12);  color: var(--ink-mid); border-color: rgba(74,56,24,0.4); }
+
+/* ═══════════════════════════════════════════════════════════
+   WELCOME SCREEN
+═══════════════════════════════════════════════════════════ */
+.welcome {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 48px 24px;
+  text-align: center;
+  overflow-y: auto;
+}
+
+.welcome-emblem {
+  font-size: 13px;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--gold-dim);
+  font-family: var(--font-body);
+  margin-bottom: 16px;
+}
+.welcome-title {
+  font-family: var(--font-display);
+  font-size: clamp(36px, 6vw, 72px);
+  font-weight: 700;
+  color: var(--gold-bright);
+  line-height: 1.05;
+  letter-spacing: 0.04em;
+  text-shadow: 0 2px 32px rgba(196,145,60,0.3);
+}
+.welcome-subtitle {
+  font-family: var(--font-body);
+  font-size: clamp(13px, 1.8vw, 16px);
+  letter-spacing: 0.35em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  margin-top: 8px;
+  margin-bottom: 36px;
+}
+
+/* Parchment lore panel */
+.welcome-lore {
+  max-width: 680px;
+  background: var(--parch);
+  border: 1px solid var(--gold-border-b);
+  box-shadow: inset 0 0 0 4px var(--bg-deep), inset 0 0 0 5px var(--gold-border);
+  border-radius: 2px;
+  padding: 36px 40px;
+  margin-bottom: 32px;
+  text-align: left;
+  color: var(--ink);
+  font-size: 16px;
+  line-height: 1.85;
+}
+.welcome-lore p + p { margin-top: 14px; }
+.welcome-lore strong { color: var(--crimson); font-family: var(--font-display); font-weight: 600; }
+.welcome-lore-heading {
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--ink-dim);
+  margin-bottom: 14px;
+}
+
+/* Section heading above howto and map */
+.welcome-section-heading {
+  font-family: var(--font-body);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--gold-dim);
+  margin-bottom: 16px;
+}
+
+/* How to play */
+.welcome-howto {
+  max-width: 740px;
+  width: 100%;
+  margin-bottom: 36px;
+  text-align: left;
+}
+.welcome-howto-intro {
+  color: var(--parch-aged);
+  font-size: 15px;
+  line-height: 1.7;
+  margin-bottom: 18px;
+  opacity: 0.85;
+}
+.howto-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+.howto-card {
+  background: rgba(255,255,255,0.04);
+  border: 1px solid var(--gold-border);
+  border-radius: 2px;
+  padding: 14px 16px;
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  text-align: left;
+}
+.howto-num {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--gold-dim);
+  line-height: 1;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+.howto-action {
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--gold);
+  margin-bottom: 5px;
+}
+.howto-desc {
+  font-size: 13px;
+  color: var(--parch-aged);
+  line-height: 1.55;
+  opacity: 0.85;
+}
+.welcome-howto-tip {
+  font-size: 13px;
+  color: var(--parch-aged);
+  line-height: 1.65;
+  opacity: 0.7;
+  border-top: 1px solid var(--gold-border);
+  padding-top: 14px;
+}
+.welcome-howto-tip strong { color: var(--gold); font-weight: 600; }
+
+/* Island map */
+.welcome-map-section {
+  max-width: 740px;
+  width: 100%;
+  margin-bottom: 36px;
+  text-align: left;
+}
+.island-map {
+  position: relative;
+  width: 100%;
+  height: 380px;
+  border: 1px solid var(--gold-border);
+  border-radius: 4px;
+  overflow: visible;
+  background:
+    radial-gradient(ellipse at 30% 40%, #0c2a50 0%, transparent 60%),
+    radial-gradient(ellipse at 70% 60%, #0a1830 0%, transparent 50%),
+    radial-gradient(ellipse at 50% 50%, #0d1f40 0%, transparent 80%),
+    #07111f;
+}
+.island-sea {
+  position: absolute;
+  inset: 0;
+  background-image:
+    repeating-linear-gradient(0deg,   rgba(255,255,255,0.015) 0, rgba(255,255,255,0.015) 1px, transparent 1px, transparent 28px),
+    repeating-linear-gradient(90deg,  rgba(255,255,255,0.008) 0, rgba(255,255,255,0.008) 1px, transparent 1px, transparent 40px);
+}
+.island-wrapper {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  z-index: 1;
+}
+.island-wrapper.hovered {
+  transform: translate(-50%, calc(-50% - 10px)) !important;
+  z-index: 30;
+}
+
+/* Water/ocean shadow beneath island */
+.island-wrapper::before {
+  content: '';
+  position: absolute;
+  bottom: 18px;
+  left: 10%;
+  width: 80%;
+  height: 40%;
+  background: rgba(5, 15, 40, 0.5);
+  border-radius: 50%;
+  filter: blur(6px);
+  transform: scaleY(0.4) translateY(8px);
+  transition: transform 0.3s ease, opacity 0.3s ease;
+  z-index: 0;
+}
+.island-wrapper.hovered::before {
+  transform: scaleY(0.35) translateY(18px);
+  opacity: 0.7;
+}
+
+/* Island structure: beach ring + terrain */
+.island-body {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+  transition: filter 0.3s;
+}
+
+/* Sandy beach ring around island */
+.island-body::before {
+  content: '';
+  position: absolute;
+  inset: -5px;
+  border-radius: inherit;
+  background: #c4a055;
+  z-index: 0;
+  box-shadow: 0 6px 0 #8a6830, 0 10px 0 #5a4420, 0 14px 20px rgba(0,0,0,0.7);
+}
+
+/* Main terrain surface */
+.island-body::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  z-index: 1;
+  /* Terrain gradient: lighter top-left (sun), darker edges */
+  background:
+    radial-gradient(ellipse at 32% 28%, rgba(255,255,255,0.22) 0%, transparent 35%),
+    radial-gradient(ellipse at 65% 65%, rgba(0,0,0,0.18) 0%, transparent 40%),
+    inherit;
+}
+
+.island-terrain-layer {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  z-index: 1;
+}
+
+.island-wrapper.hovered .island-body {
+  filter: drop-shadow(0 16px 24px rgba(0,0,0,0.5));
+}
+
+.island-label {
+  font-family: var(--font-body);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(244,230,192,0.85);
+  white-space: nowrap;
+  text-shadow: 0 1px 6px rgba(0,0,0,1), 0 2px 12px rgba(0,0,0,0.8);
+  transition: color 0.3s;
+  position: relative;
+  z-index: 3;
+}
+.island-wrapper.hovered .island-label {
+  color: rgba(255,240,200,1);
+}
+
+/* Tooltip — positioned below island to avoid overflow */
+.island-tooltip {
+  position: absolute;
+  top: calc(100% + 14px);
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--parch);
+  border: 1px solid var(--gold-border-b);
+  box-shadow: inset 0 0 0 2px var(--parch), inset 0 0 0 3px var(--gold-border);
+  border-radius: 2px;
+  padding: 10px 14px;
+  width: 210px;
+  z-index: 100;
+  animation: ttIn 0.2s ease;
+  pointer-events: none;
+}
+/* If island is in bottom half, show tooltip above */
+.island-wrapper[style*="top: 7"] .island-tooltip,
+.island-wrapper[style*="top: 8"] .island-tooltip,
+.island-wrapper[style*="top: 9"] .island-tooltip {
+  top: auto;
+  bottom: calc(100% + 14px);
+}
+@keyframes ttIn {
+  from { opacity: 0; transform: translateX(-50%) translateY(6px); }
+  to   { opacity: 1; transform: translateX(-50%) translateY(0); }
+}
+.tooltip-title {
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 5px;
+  line-height: 1.3;
+}
+.tooltip-desc {
+  font-size: 11px;
+  color: var(--ink-mid);
+  line-height: 1.5;
+  margin-bottom: 8px;
+}
+.tooltip-delegates {
+  font-size: 10px;
+  color: var(--gold-dim);
+  border-top: 1px solid var(--gold-border);
+  padding-top: 6px;
+  font-weight: 600;
+}
+
+/* ── Character select search bar ───────────────────────── */
+.char-search-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 28px;
+  border-bottom: 1px solid var(--gold-border);
+  background: rgba(0,0,0,0.1);
+  flex-shrink: 0;
+}
+.char-search-input {
+  flex: 1;
+  background: var(--parch);
+  border: 1px solid var(--gold-border-b);
+  border-radius: 2px;
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 14px;
+  padding: 7px 12px;
+  outline: none;
+  transition: border-color 0.15s;
+}
+.char-search-input:focus { border-color: var(--gold); }
+.char-search-input::placeholder { color: var(--ink-faint); font-style: italic; }
+.char-search-clear {
+  background: transparent;
+  border: 1px solid var(--gold-border);
+  color: var(--ink-faint);
+  font-family: var(--font-body);
+  font-size: 11px;
+  padding: 5px 12px;
+  border-radius: 2px;
+  cursor: pointer;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  transition: all 0.12s;
+}
+.char-search-clear:hover { color: var(--parch); border-color: var(--gold-border-b); }
+
+/* Char card without emoji (new style) */
+.char-card-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.char-faction-dot {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.faction-hero    { background: var(--royal); }
+.faction-villain { background: var(--crimson); }
+.faction-neutral { background: var(--gold-dim); }
+
+/* ── Committee log in left nav ─────────────────────────── */
+.committee-log {
+  margin-top: 16px;
+  border-top: 1px solid var(--gold-border);
+  padding-top: 10px;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.committee-log-heading {
+  font-family: var(--font-body);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--gold-dim);
+  padding: 0 16px 8px;
+  flex-shrink: 0;
+}
+.committee-log-entries {
+  overflow-y: auto;
+  flex: 1;
+  min-height: 0;
+  padding: 0 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.log-entry {
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: 2px;
+  padding: 6px 8px;
+}
+.log-entry-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 3px;
+}
+.log-turn {
+  font-size: 9px;
+  color: var(--ink-faint);
+  font-family: var(--font-body);
+  background: rgba(255,255,255,0.06);
+  padding: 1px 4px;
+  border-radius: 2px;
+}
+.log-type {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.log-text {
+  font-size: 11px;
+  color: var(--ink-faint);
+  line-height: 1.45;
+}
+
+.welcome-realm-list {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px 16px;
+  max-width: 520px;
+  margin-bottom: 36px;
+  text-align: left;
+}
+.welcome-realm-item {
+  font-family: var(--font-body);
+  font-size: 13px;
+  color: var(--ink-faint);
+  padding: 4px 0;
+  border-bottom: 1px solid var(--gold-border);
+  white-space: nowrap;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   CHARACTER SELECT
+═══════════════════════════════════════════════════════════ */
+.char-select {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  overflow: hidden;
+  background: var(--bg);
+}
+
+.char-select-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding: 20px 28px 14px;
+  border-bottom: 1px solid var(--gold-border);
+  flex-shrink: 0;
+  background: linear-gradient(180deg, rgba(6,14,6,0.8) 0%, transparent 100%);
+}
+.char-select-header h2 {
+  font-size: 22px;
+  color: var(--gold-bright);
+  font-weight: 700;
+}
+.char-select-header p {
+  font-size: 12px;
+  color: var(--ink-dim);
+  letter-spacing: 0.06em;
+  margin-top: 4px;
+  color: var(--ink-faint);
+}
+
+.char-select-filters {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 28px;
+  border-bottom: 1px solid var(--gold-border);
+  flex-shrink: 0;
+  background: rgba(0,0,0,0.15);
+}
+.filter-row { display: flex; gap: 6px; flex-wrap: wrap; }
+
+.filter-btn {
+  padding: 4px 14px;
+  border-radius: 2px;
+  border: 1px solid var(--gold-border);
+  background: transparent;
+  color: var(--ink-faint);
+  font-size: 11px;
+  font-family: var(--font-body);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.filter-btn.active { background: rgba(196,145,60,0.12); border-color: var(--gold); color: var(--gold-bright); }
+.filter-btn:hover:not(.active) { border-color: var(--gold-border-b); color: var(--parch); }
+
+.char-select-grid {
+  flex: 1;
+  overflow-y: auto;
+  padding: 20px 28px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 10px;
+  align-content: start;
+}
+
+/* Character card — parchment with faction left-border */
+.char-card {
+  background: var(--parch);
+  border: 1px solid var(--gold-border);
+  border-radius: var(--radius-sm);
+  padding: 14px 16px;
+  cursor: pointer;
+  transition: all 0.18s;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: var(--ink);
+  border-left-width: 3px;
+}
+.char-card.hero    { border-left-color: var(--royal); }
+.char-card.villain { border-left-color: var(--crimson); }
+.char-card.neutral { border-left-color: var(--gold-dim); }
+.char-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 24px rgba(0,0,0,0.4), 0 0 0 1px var(--gold-border-b);
+}
+.char-card.hero:hover    { box-shadow: 0 6px 24px rgba(27,53,96,0.35),  0 0 0 1px rgba(27,53,96,0.4); }
+.char-card.villain:hover { box-shadow: 0 6px 24px rgba(122,24,24,0.35), 0 0 0 1px rgba(122,24,24,0.4); }
+
+.char-card-emoji { font-size: 22px; line-height: 1; }
+.char-card-name  { font-family: var(--font-display); font-size: 13px; color: var(--ink); font-weight: 600; }
+.char-card-film  { font-size: 11px; color: var(--ink-dim); letter-spacing: 0.04em; }
+.char-card-realm { font-size: 10px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; margin-top: 2px; }
+.char-card-bio   { font-size: 12px; color: var(--ink-mid); line-height: 1.5; margin-top: 2px; }
+
+/* ═══════════════════════════════════════════════════════════
+   GAME SCREEN LAYOUT
+═══════════════════════════════════════════════════════════ */
+.game-screen {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: 216px 1fr 264px;
+  grid-template-rows: 48px 1fr;
+  height: 100vh;
+  overflow: hidden;
+}
+
+/* ── Topbar ────────────────────────────────────────────── */
+.game-topbar {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 0 18px;
+  border-bottom: 1px solid var(--gold-border);
+  background: var(--bg-deep);
+}
+.topbar-title {
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--gold);
+  letter-spacing: 0.06em;
+}
+.topbar-divider { width: 1px; height: 18px; background: var(--gold-border); }
+.topbar-player  { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--parch-aged); }
+.topbar-spacer  { flex: 1; }
+
+/* Unraveling in topbar */
+.topbar-meter-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.topbar-meter-label { font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-faint); }
+.topbar-meter-track { width: 100px; height: 4px; background: rgba(255,255,255,0.08); border-radius: 2px; overflow: hidden; }
+.topbar-meter-fill  { height: 100%; border-radius: 2px; transition: width 0.8s ease, background 0.8s ease; }
+
+/* ── Realm Nav ─────────────────────────────────────────── */
+.realm-nav {
+  border-right: 1px solid var(--gold-border);
+  overflow-y: auto;
+  min-height: 0;
+  padding: 10px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  background: var(--bg-deep);
+}
+.realm-nav-heading {
+  font-family: var(--font-body);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--gold-dim);
+  padding: 4px 16px 8px;
+}
+.realm-nav-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 16px;
+  cursor: pointer;
+  transition: all 0.12s;
+  font-size: 12px;
+  font-family: var(--font-body);
+  color: var(--ink-faint);
+  border-left: 2px solid transparent;
+}
+.realm-nav-item:hover { color: var(--parch-aged); background: rgba(255,255,255,0.04); }
+.realm-nav-item.active {
+  color: var(--gold-bright);
+  background: rgba(196,145,60,0.07);
+  border-left-color: var(--gold);
+}
+.realm-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  opacity: 0.8;
+}
+.realm-nav-item.active .realm-dot { opacity: 1; }
+.realm-nav-item .realm-name  { font-size: 11px; line-height: 1.3; }
+.realm-nav-footer {
+  margin-top: auto;
+  padding: 12px 16px 8px;
+  border-top: 1px solid var(--gold-border);
+}
+.realm-nav-footer .small-caps { color: var(--gold-dim); margin-bottom: 4px; display: block; }
+.realm-nav-home { font-size: 12px; color: var(--gold); display: flex; align-items: center; gap: 7px; }
+
+/* ═══════════════════════════════════════════════════════════
+   CHAT AREA — the parchment transcript
+═══════════════════════════════════════════════════════════ */
+.chat-area {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  min-height: 0;
+  background: var(--parch);
+}
+
+/* Realm header */
+/* ── Session header ────────────────────────────────────── */
+.session-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 20px;
+  border-bottom: 1px solid var(--parch-dark);
+  flex-shrink: 0;
+  background: var(--parch-dark);
+}
+.session-header-left { display: flex; flex-direction: column; gap: 2px; }
+.session-realm-name {
+  font-family: var(--font-display);
+  font-size: 13px;
+  color: var(--ink);
+  font-weight: 700;
+}
+.session-realm-crisis { font-size: 11px; color: var(--ink-mid); font-style: italic; }
+.session-turn { font-size: 11px; color: var(--ink-dim); letter-spacing: 0.06em; font-family: var(--font-body); }
+
+/* ── Committee Transcript Messages ─────────────────────── */
+
+/* Chair */
+.transcript-chair {
+  background: rgba(196,145,60,0.06);
+  border-left: 3px solid var(--gold);
+  border-top: 1px solid rgba(196,145,60,0.15);
+  border-bottom: 1px solid rgba(196,145,60,0.15);
+  padding: 10px 16px;
+  width: 100%;
+}
+
+/* Delegate */
+.transcript-delegate {
+  background: var(--parch);
+  border: 1px solid rgba(0,0,0,0.06);
+  border-radius: 2px;
+  padding: 10px 16px;
+  max-width: 86%;
+}
+.transcript-delegate.faction-hero    { border-left: 3px solid var(--royal); }
+.transcript-delegate.faction-villain { border-left: 3px solid var(--crimson); }
+.transcript-delegate.faction-neutral { border-left: 3px solid var(--gold-dim); }
+
+.transcript-delegate-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 5px;
+  flex-wrap: wrap;
+}
+.transcript-delegate-name {
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.transcript-delegate-realm {
+  font-size: 10px;
+  color: var(--ink-dim);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.transcript-faction-badge {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 1px 6px;
+  border-radius: 2px;
+}
+.transcript-faction-badge.faction-hero    { background: rgba(27,53,96,0.1); color: var(--royal); }
+.transcript-faction-badge.faction-villain { background: rgba(122,24,24,0.1); color: var(--crimson); }
+.transcript-faction-badge.faction-neutral { background: rgba(74,56,24,0.1); color: var(--ink-mid); }
+
+/* Player */
+.transcript-player {
+  background: var(--parch-aged);
+  border: 1px solid var(--gold-border-b);
+  border-right: 3px solid var(--gold);
+  padding: 10px 16px;
+  max-width: 86%;
+  align-self: flex-end;
+  border-radius: 2px;
+}
+.transcript-player-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 5px;
+  justify-content: flex-end;
+}
+.transcript-player-name {
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.transcript-player-action {
+  font-size: 10px;
+  color: var(--ink-dim);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* Crisis */
+.transcript-crisis {
+  background: rgba(122,24,24,0.05);
+  border-left: 3px solid var(--crimson);
+  border-top: 1px solid rgba(122,24,24,0.15);
+  border-bottom: 1px solid rgba(122,24,24,0.15);
+  padding: 10px 16px;
+  width: 100%;
+}
+
+/* Director note */
+.transcript-director-note {
+  background: var(--parch-dark);
+  border: 1px solid var(--gold-border-b);
+  border-top: 2px solid var(--gold-dim);
+  padding: 12px 16px;
+  max-width: 86%;
+  align-self: flex-end;
+}
+.transcript-whisper {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--gold-border);
+  font-size: 12px;
+  color: var(--ink-mid);
+  font-style: italic;
+}
+
+/* Bilateral */
+.transcript-bilateral {
+  background: var(--parch);
+  border: 1px solid rgba(27,53,96,0.25);
+  border-left: 3px solid var(--royal-l);
+  padding: 12px 16px;
+  max-width: 86%;
+}
+.transcript-deal {
+  margin-top: 10px;
+  padding: 8px 12px;
+  background: rgba(27,53,96,0.05);
+  border: 1px solid var(--royal-border);
+  font-size: 13px;
+  color: var(--royal);
+}
+
+/* Consequence */
+.transcript-consequence {
+  background: rgba(27,53,96,0.04);
+  border: 1px solid rgba(27,53,96,0.15);
+  border-left: 3px solid var(--royal);
+  padding: 10px 16px;
+  width: 100%;
+}
+
+/* Shared role label */
+.transcript-role-label {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--gold-dim);
+  margin-bottom: 6px;
+}
+.transcript-crisis-label { color: var(--crimson-l); }
+
+/* Shared text */
+.transcript-text {
+  font-size: 14px;
+  color: var(--ink);
+  line-height: 1.65;
+}
+.transcript-text em { color: var(--ink-mid); font-style: italic; }
+
+/* ── Vote display ───────────────────────────────────────── */
+.vote-display {
+  width: 100%;
+  background: var(--parch-aged);
+  border: 1px solid var(--gold-border-b);
+  box-shadow: inset 0 0 0 3px var(--parch-aged), inset 0 0 0 4px var(--gold-border);
+  padding: 16px 20px;
+}
+.vote-motion-text {
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 14px;
+  line-height: 1.4;
+}
+.vote-columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.vote-col-header {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  margin-bottom: 5px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid rgba(0,0,0,0.08);
+}
+.vote-col-header.yea { color: #27672a; }
+.vote-col-header.nay { color: var(--crimson); }
+.vote-col-header.abs { color: var(--ink-dim); }
+.vote-name-list {
+  font-size: 12px;
+  color: var(--ink-mid);
+  line-height: 1.7;
+}
+.vote-result {
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 700;
+  padding-top: 10px;
+  border-top: 1px solid var(--parch-dark);
+}
+.vote-passed { color: #27672a; }
+.vote-failed { color: var(--crimson); }
+
+/* Loading */
+.session-loading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  background: var(--parch-aged);
+  border: 1px solid var(--gold-border);
+  font-size: 12px;
+  color: var(--ink-mid);
+  font-style: italic;
+  font-family: var(--font-body);
+  align-self: flex-start;
+}
+
+/* ── Action Tabs ───────────────────────────────────────── */
+.action-tabs {
+  display: flex;
+  border-bottom: 1px solid var(--parch-dark);
+  background: var(--parch-aged);
+  flex-shrink: 0;
+  overflow-x: auto;
+}
+.action-tab {
+  flex: 1;
+  min-width: 80px;
+  padding: 8px 6px;
+  border: none;
+  background: transparent;
+  color: var(--ink-dim);
+  font-size: 10px;
+  font-family: var(--font-body);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.12s;
+  border-bottom: 2px solid transparent;
+  white-space: nowrap;
+}
+.action-tab:hover { color: var(--ink); background: rgba(0,0,0,0.04); }
+.action-tab.active { color: var(--crimson); border-bottom-color: var(--crimson); background: rgba(122,24,24,0.04); }
+
+/* ── Caucus fields ──────────────────────────────────────── */
+.caucus-fields {
+  display: flex;
+  gap: 10px;
+  padding: 8px 20px;
+  border-bottom: 1px solid var(--parch-dark);
+  background: var(--parch-dark);
+  flex-shrink: 0;
+  flex-wrap: wrap;
+}
+.caucus-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 200px;
+}
+.caucus-label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-dim);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.caucus-input {
+  flex: 1;
+  background: var(--parch);
+  border: 1px solid var(--gold-border-b);
+  border-radius: 2px;
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 13px;
+  padding: 5px 10px;
+  outline: none;
+}
+.caucus-input:focus { border-color: var(--gold); }
+.caucus-input::placeholder { color: var(--ink-faint); font-style: italic; }
+
+/* ── Bilateral Picker ──────────────────────────────────── */
+.bilateral-picker {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 20px;
+  border-bottom: 1px solid var(--parch-dark);
+  background: var(--parch-dark);
+  flex-shrink: 0;
+}
+.bilateral-select {
+  flex: 1;
+  background: var(--parch);
+  border: 1px solid var(--gold-border-b);
+  border-radius: var(--radius-sm);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 12px;
+  padding: 4px 8px;
+  cursor: pointer;
+}
+.bilateral-select option { background: var(--parch); color: var(--ink); }
+
+/* ── Powers Bar ────────────────────────────────────────── */
+.powers-bar {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 20px;
+  border-bottom: 1px solid var(--parch-dark);
+  background: var(--parch-deep);
+  flex-shrink: 0;
+  overflow-x: auto;
+}
+.powers-bar-label {
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-dim);
+  white-space: nowrap;
+}
+.power-btn {
+  padding: 3px 11px;
+  border-radius: 2px;
+  border: 1px solid rgba(122,24,24,0.35);
+  background: rgba(122,24,24,0.06);
+  color: var(--crimson);
+  font-size: 10px;
+  font-family: var(--font-body);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.12s;
+  flex-shrink: 0;
+}
+.power-btn:hover {
+  background: rgba(122,24,24,0.14);
+  border-color: var(--crimson);
+  transform: translateY(-1px);
+}
+
+/* ═══════════════════════════════════════════════════════════
+   MESSAGES — ink on parchment
+═══════════════════════════════════════════════════════════ */
+.chat-messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 18px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  background: #f4e6c0;
+  min-height: 0;
+}
+
+.msg { display: flex; flex-direction: column; gap: 4px; max-width: 82%; animation: inkIn 0.25s ease; }
+@keyframes inkIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.msg-player  { align-self: flex-end; }
+.msg-npc     { align-self: flex-start; }
+.msg-narrator{ align-self: center; max-width: 94%; }
+.msg-crisis  { align-self: center; max-width: 92%; }
+
+/* Sender line */
+.msg-header {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 10px;
+  color: var(--ink-dim);
+}
+
+/* All bubbles — ink on parchment surface */
+.msg-bubble {
+  padding: 11px 16px;
+  font-size: 15px;
+  line-height: 1.7;
+  color: var(--ink);
+}
+
+/* Player — right-aligned, deeper parchment, double border */
+.msg-player .msg-bubble {
+  background: var(--parch-aged);
+  border: 1px solid var(--gold-border-b);
+  box-shadow: inset 0 0 0 3px var(--parch), inset 0 0 0 4px var(--gold-border);
+  border-radius: 2px 0 2px 2px;
+}
+
+/* Hero NPC — royal left stripe */
+.msg-npc.hero .msg-bubble {
+  background: var(--parch);
+  border: 1px solid rgba(27,53,96,0.2);
+  border-left: 3px solid var(--royal);
+  border-radius: 0 2px 2px 2px;
+}
+
+/* Villain NPC — crimson left stripe */
+.msg-npc.villain .msg-bubble {
+  background: var(--parch);
+  border: 1px solid rgba(122,24,24,0.2);
+  border-left: 3px solid var(--crimson);
+  border-radius: 0 2px 2px 2px;
+}
+
+/* Neutral NPC */
+.msg-npc.neutral .msg-bubble {
+  background: var(--parch);
+  border: 1px solid var(--gold-border);
+  border-left: 3px solid var(--gold-dim);
+  border-radius: 0 2px 2px 2px;
+}
+
+/* Character names in message headers */
+.msg-char-name { font-family: var(--font-display); font-size: 12px; font-weight: 600; }
+.msg-char-name.hero    { color: var(--royal); }
+.msg-char-name.villain { color: var(--crimson); }
+.msg-char-name.neutral { color: var(--ink-mid); }
+
+/* Italic actions */
+.msg-bubble em { color: var(--ink-mid); font-style: italic; }
+
+/* Narrator — centered, italic, translucent */
+.msg-narrator .msg-bubble {
+  background: rgba(196,145,60,0.06);
+  border: none;
+  border-top: 1px solid var(--gold-border);
+  border-bottom: 1px solid var(--gold-border);
+  color: var(--ink-mid);
+  font-style: italic;
+  font-size: 14px;
+  text-align: center;
+  padding: 8px 20px;
+  letter-spacing: 0.02em;
+}
+
+/* Crisis event */
+.msg-crisis .msg-bubble {
+  background: rgba(122,24,24,0.05);
+  border: 1px solid rgba(122,24,24,0.25);
+  color: var(--crimson);
+  font-size: 13px;
+  text-align: center;
+  padding: 8px 16px;
+  letter-spacing: 0.04em;
+  font-family: var(--font-body);
+  font-weight: 600;
+  border-radius: 2px;
+}
+
+/* ── Directive result — formal court document ────────────── */
+.directive-doc {
+  background: var(--parch-aged);
+  border: 1px solid var(--gold-border-b);
+  box-shadow: inset 0 0 0 3px var(--parch), inset 0 0 0 4px var(--gold-border);
+  border-radius: 2px;
+  padding: 0;
+  max-width: 100%;
+  overflow: hidden;
+}
+.directive-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 16px 20px 12px;
+  border-bottom: 1px solid var(--parch-dark);
+  background: var(--parch-dark);
+}
+.directive-label {
+  font-family: var(--font-body);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--ink-dim);
+  margin-bottom: 4px;
+}
+.directive-title {
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.3;
+}
+/* Wax seal circle */
+.directive-seal {
+  flex-shrink: 0;
+  width: 52px; height: 52px;
+  border-radius: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid;
+  margin-left: 16px;
+}
+.directive-seal.passed {
+  background: rgba(39,110,50,0.15);
+  border-color: rgba(39,110,50,0.6);
+  color: #27672a;
+}
+.directive-seal.failed {
+  background: rgba(122,24,24,0.12);
+  border-color: rgba(122,24,24,0.5);
+  color: var(--crimson);
+}
+.directive-seal-verdict { font-size: 9px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; }
+.directive-seal-margin  { font-size: 12px; font-weight: 700; }
+
+.directive-votes { padding: 8px 20px; }
+.vote-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 5px 0;
+  border-bottom: 1px solid rgba(196,145,60,0.1);
+  font-size: 13px;
+}
+.vote-mark { flex-shrink: 0; width: 14px; font-size: 11px; margin-top: 2px; }
+.vote-name { font-family: var(--font-display); font-size: 12px; font-weight: 600; min-width: 110px; }
+.vote-name.hero    { color: var(--royal); }
+.vote-name.villain { color: var(--crimson); }
+.vote-name.neutral { color: var(--ink-mid); }
+.vote-reason { flex: 1; color: var(--ink-mid); font-style: italic; font-size: 12px; line-height: 1.4; }
+.vote-word { font-size: 9px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; flex-shrink: 0; margin-top: 3px; }
+
+.directive-outcome {
+  padding: 12px 20px 16px;
+  border-top: 1px solid var(--parch-dark);
+  background: var(--parch);
+  font-size: 14px;
+  color: var(--ink);
+  line-height: 1.6;
+}
+.directive-outcome strong { color: var(--ink); font-family: var(--font-display); }
+
+/* ── Crisis note — sealed private correspondence ──────────── */
+.crisis-note-bubble {
+  background: var(--parch-dark);
+  border: 1px solid rgba(74,56,24,0.4);
+  border-top: 2px solid var(--gold-dim);
+  padding: 14px 18px;
+  border-radius: 0 2px 2px 2px;
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--ink);
+}
+.crisis-note-from {
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink-dim);
+  margin-bottom: 8px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid rgba(196,145,60,0.2);
+}
+.crisis-note-whisper {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(196,145,60,0.15);
+  font-size: 12px;
+  color: var(--ink-mid);
+  font-style: italic;
+}
+
+/* ── Bilateral — private session ─────────────────────────── */
+.bilateral-bubble {
+  background: var(--parch);
+  border: 1px solid rgba(27,53,96,0.25);
+  border-left: 3px solid var(--royal-l);
+  padding: 12px 16px;
+  border-radius: 0 2px 2px 2px;
+  font-size: 15px;
+  line-height: 1.7;
+  color: var(--ink);
+}
+.bilateral-tag {
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--royal);
+  border: 1px solid var(--royal-border);
+  padding: 1px 6px;
+  border-radius: 2px;
+  margin-left: 6px;
+}
+.bilateral-deal {
+  margin-top: 10px;
+  padding: 8px 12px;
+  background: rgba(27,53,96,0.06);
+  border: 1px solid var(--royal-border);
+  border-radius: 2px;
+  font-size: 13px;
+  color: var(--royal);
+  line-height: 1.5;
+}
+.bilateral-deal strong { font-family: var(--font-display); }
+
+/* ── Loading ──────────────────────────────────────────────── */
+.msg-loading {
+  align-self: flex-start;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 14px;
+  background: var(--parch-aged);
+  border: 1px solid var(--gold-border);
+  border-radius: 2px;
+  font-size: 12px;
+  color: var(--ink-mid);
+  font-style: italic;
+  font-family: var(--font-body);
+}
+.dots span {
+  display: inline-block;
+  width: 4px; height: 4px;
+  border-radius: 50%;
+  background: var(--ink-dim);
+  animation: quill 1.4s ease-in-out infinite;
+}
+.dots span:nth-child(2) { animation-delay: 0.22s; }
+.dots span:nth-child(3) { animation-delay: 0.44s; }
+@keyframes quill {
+  0%, 60%, 100% { transform: translateY(0); opacity: 0.3; }
+  30% { transform: translateY(-4px); opacity: 1; }
+}
+
+/* ── Input area ─────────────────────────────────────────── */
+.chat-input-area {
+  padding: 10px 20px;
+  border-top: 1px solid var(--parch-dark);
+  background: var(--parch-aged);
+  flex-shrink: 0;
+}
+.chat-input-row { display: flex; gap: 10px; align-items: flex-end; }
+.chat-input-wrap { flex: 1; }
+.chat-input-label {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-dim);
+  margin-bottom: 5px;
+  display: block;
+}
+.chat-input-label { font-style: italic; color: var(--ink-mid); font-size: 12px; letter-spacing: 0; text-transform: none; font-weight: 400; }
+
+/* Send button */
+.btn-send {
+  padding: 9px 18px;
+  background: var(--royal);
+  color: var(--parch);
+  border: none;
+  border-radius: 2px;
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.15s;
+  align-self: flex-end;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.btn-send:hover { background: var(--royal-l); transform: translateY(-1px); }
+.btn-send:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+/* Message meta (action label, realm, etc.) */
+.msg-meta {
+  font-size: 10px;
+  color: var(--ink-faint);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  font-family: var(--font-body);
+}
+
+.chat-textarea {
+  width: 100%;
+  padding: 9px 13px;
+  background: var(--parch);
+  border: 1px solid var(--gold-border-b);
+  border-radius: var(--radius-sm);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 15px;
+  resize: none;
+  min-height: 40px;
+  max-height: 100px;
+  transition: border-color 0.15s;
+  line-height: 1.5;
+}
+.chat-textarea:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 2px rgba(196,145,60,0.15); }
+.chat-textarea::placeholder { color: var(--ink-faint); font-style: italic; }
+
+/* ═══════════════════════════════════════════════════════════
+   HUD PANEL — dossier / ledger
+═══════════════════════════════════════════════════════════ */
+.hud {
+  border-left: 1px solid var(--gold-border);
+  overflow-y: auto;
+  min-height: 0;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  background: var(--parch-aged);
+  color: var(--ink);
+}
+.hud-section { display: flex; flex-direction: column; gap: 7px; }
+.hud-section-title {
+  font-family: var(--font-body);
+  font-size: 9px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: var(--ink-dim);
+  border-bottom: 1px solid var(--gold-border);
+  padding-bottom: 5px;
+}
+
+/* Player card */
+.hud-player-card {
+  background: var(--parch-dark);
+  border: 1px solid var(--gold-border-b);
+  border-radius: 2px;
+  padding: 10px 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.hud-player-emoji { font-size: 26px; }
+.hud-player-name { font-family: var(--font-display); font-size: 13px; color: var(--ink); font-weight: 700; }
+.hud-player-role { font-size: 11px; color: var(--ink-dim); margin-top: 2px; font-style: italic; }
+
+/* Meters */
+.hud-meter-track {
+  height: 8px;
+  background: rgba(0,0,0,0.1);
+  border-radius: 2px;
+  overflow: hidden;
+  border: 1px solid rgba(0,0,0,0.1);
+}
+.hud-meter-fill {
+  height: 100%;
+  border-radius: 2px;
+  transition: width 0.8s ease, background 0.8s ease;
+}
+.hud-meter-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10px;
+  color: var(--ink-dim);
+  margin-top: 3px;
+}
+
+/* Crisis items */
+.crisis-item {
+  background: rgba(122,24,24,0.05);
+  border: 1px solid rgba(122,24,24,0.2);
+  border-left: 2px solid var(--crimson);
+  border-radius: 2px;
+  padding: 6px 10px;
+  font-size: 12px;
+  color: var(--ink-mid);
+  line-height: 1.4;
+}
+
+/* Objectives */
+.objective-item {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  padding: 5px 8px;
+  border-radius: 2px;
+  font-size: 12px;
+  color: var(--ink-mid);
+  line-height: 1.45;
+  border: 1px solid rgba(0,0,0,0.07);
+  background: var(--parch-dark);
+}
+.objective-num {
+  background: rgba(196,145,60,0.2);
+  color: var(--gold-dim);
+  font-weight: 700;
+  font-size: 9px;
+  border-radius: 50%;
+  width: 15px; height: 15px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+/* Alliance items */
+.alliance-item {
+  background: rgba(27,53,96,0.06);
+  border: 1px solid rgba(27,53,96,0.2);
+  border-left: 2px solid var(--royal);
+  border-radius: 2px;
+  padding: 5px 10px;
+  font-size: 12px;
+  color: var(--ink-mid);
+}
+.no-alliances { font-size: 11px; color: var(--ink-faint); font-style: italic; padding: 2px 0; }
+
+/* Turn counter */
+.turn-counter { font-family: var(--font-display); font-size: 24px; color: var(--ink); text-align: center; font-weight: 700; }
+.turn-label   { font-size: 10px; color: var(--ink-dim); text-align: center; letter-spacing: 0.1em; text-transform: uppercase; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const { useState, useEffect, useRef, useMemo } = React;
+// ── DATA ──────────────────────────────────────────────────
+const characters = [
+  // ── ANIMAL KINGDOM ─────────────────────────────────────────
+  {
+    id: 'scar', name: 'Scar', film: 'The Lion King', realm: 'animal-kingdom', type: 'villain',
+    emoji: '🦁',
+    shortBio: 'Manipulative lion seeking revenge and power over the Pride Lands',
+    aiDescription: 'Charismatic, manipulative, power-hungry. Plays both sides. Offers fake solutions and sabotages others. Values power above all.',
+    objectives: [
+      'Exploit the Unraveling to reclaim control of the Pride Lands from Simba',
+      'Secretly ally with the House of Shadows while appearing cooperative to heroes',
+      'Position yourself as the Animal Kingdom\'s indispensable leader'
+    ],
+    powers: [
+      { id: 'sow-doubt', name: '🐾 Sow Doubt', desc: 'Whisper misinformation to a delegate, plant suspicion between two allies' },
+      { id: 'pride-ultimatum', name: '⚔️ Pride Ultimatum', desc: 'Threaten to withdraw Animal Kingdom from the Alliance unless demands are met' }
+    ]
+  },
+  {
+    id: 'tarzan', name: 'Tarzan', film: 'Tarzan', realm: 'animal-kingdom', type: 'hero',
+    emoji: '🌿',
+    shortBio: 'Jungle-raised protector of the natural world, loyal to his family',
+    aiDescription: 'Loyal, honorable, selfless. Protects nature and loved ones. Believes in second chances. Will sacrifice himself for family.',
+    objectives: [
+      'Protect the natural ecosystems of the Animal Kingdom from exploitation',
+      'Unite the jungle factions under a shared environmental pact',
+      'Find a path to the Shadow Realm through the ancient jungle, the trees may know the way'
+    ],
+    powers: [
+      { id: 'jungle-network', name: '🌴 Jungle Network', desc: 'Use animal messengers to gather intelligence from any realm undetected' },
+      { id: 'gorilla-guard', name: '🦍 Gorilla Guard', desc: 'Deploy a gorilla unit to protect a realm\'s border for one turn' }
+    ]
+  },
+  {
+    id: 'simba', name: 'Simba', film: 'The Lion King', realm: 'animal-kingdom', type: 'hero',
+    emoji: '👑',
+    shortBio: 'Noble ruler of the Pride Lands with strong military command',
+    aiDescription: 'Noble, balanced ruler with military authority. Values rightful leadership. Builds alliances against villains. Deeply protective of his people.',
+    objectives: [
+      'Secure the Pride Lands\' borders from the encroaching shadow forces',
+      'Build a majority coalition in the Kingdom Alliance',
+      'Restore the Loom before the Circle of Life is permanently disrupted'
+    ],
+    powers: [
+      { id: 'pride-army', name: '⚔️ Deploy Pride Army', desc: 'Send military forces to defend a realm or suppress an active threat' },
+      { id: 'roar-of-elders', name: '🌅 Roar of the Elders', desc: 'Invoke ancestral authority, other heroes must hear your next speech (forces responses from all hero delegates)' }
+    ]
+  },
+  {
+    id: 'judy-hopps', name: 'Judy Hopps', film: 'Zootopia', realm: 'animal-kingdom', type: 'hero',
+    emoji: '🐰',
+    shortBio: 'Idealistic police officer who believes all species are equal',
+    aiDescription: 'Idealistic, determined, practical problem-solver. Believes in equality for all species. Fights systemic injustice with evidence and optimism.',
+    objectives: [
+      'Establish a joint inter-realm law enforcement task force',
+      'Expose any villain operating behind a false-hero front (e.g., Dawn Bellwether)',
+      'Ensure smaller realms are not steamrolled by larger powers in any agreement'
+    ],
+    powers: [
+      { id: 'evidence-file', name: '📁 Evidence File', desc: 'Present documented proof of another delegate\'s misconduct, forces them to respond publicly' },
+      { id: 'zootopia-pd', name: '🚔 Zootopia PD', desc: 'Detain a delegate for one turn, they cannot take actions while under investigation' }
+    ]
+  },
+  {
+    id: 'dawn-bellwether', name: 'Dawn Bellwether', film: 'Zootopia', realm: 'animal-kingdom', type: 'villain',
+    emoji: '🐑',
+    shortBio: 'Appears kind and warm, but is cold, calculating, and patient underneath',
+    aiDescription: 'Appears warm and kind. Cold and calculating underneath. Genuinely believes she is righteous, which makes her especially dangerous. Patient and smart.',
+    objectives: [
+      'Secretly turn prey species against predators using the chaos of the Unraveling',
+      'Appear as a hero to the Kingdom Alliance while undermining their directives',
+      'Gain control of the Animal Kingdom governance before your true nature is exposed'
+    ],
+    powers: [
+      { id: 'night-howler', name: '💉 Night Howler Serum', desc: 'Secretly dose a delegate, they behave erratically for one turn, damaging their credibility' },
+      { id: 'sympathy-play', name: '🥺 Sympathy Play', desc: 'Appear as a victim, force two delegates who oppose you to publicly defend you' }
+    ]
+  },
+  {
+    id: 'milton-lynxley', name: 'Milton Lynxley', film: 'Zootopia', realm: 'animal-kingdom', type: 'neutral',
+    emoji: '🐱',
+    shortBio: 'Street-smart informant who always has an angle, and a price',
+    aiDescription: 'Street-smart informant. Likable but self-interested. Will help you, for a price. Not purely evil, just looks out for himself first.',
+    objectives: [
+      'Sell information to both sides without being caught doing so',
+      'Position yourself as the committee\'s most valuable broker, everyone needs you',
+      'Secure a permanent cut of whatever trade agreements form from this summit'
+    ],
+    powers: [
+      { id: 'intel-broker', name: '🕵️ Intel Broker', desc: 'Reveal a secret, expose a private crisis note or bilateral meeting (you know everyone\'s business)' },
+      { id: 'backroom-deal', name: '💼 Backroom Deal', desc: 'Privately offer a delegate something they want in exchange for their vote on your next directive' }
+    ]
+  },
+  {
+    id: 'shere-khan', name: 'Shere Khan', film: 'The Jungle Book', realm: 'animal-kingdom', type: 'villain',
+    emoji: '🐯',
+    shortBio: 'Powerful, strategic tiger who fears and hates humans',
+    aiDescription: 'Powerful, intelligent, intimidating tiger. Fears and hates humans. Uses strategy and brute force equally. Relentlessly pursues his goals.',
+    objectives: [
+      'Expel all humans from the Animal Kingdom, Mowgli and any Real World representatives must go',
+      'Seize apex predator authority over the Animal Kingdom when Simba is weakened',
+      'Use the Unraveling to reclaim jungle territory lost to Zootopia\'s urbanization'
+    ],
+    powers: [
+      { id: 'predator-fear', name: '😱 Apex Predator', desc: 'Intimidate a hero delegate, they lose their next action turn out of fear' },
+      { id: 'jungle-law', name: '🌿 Jungle Law', desc: 'Declare a region under predator authority, no directives affecting it pass without your approval' }
+    ]
+  },
+  {
+    id: 'king-louie', name: 'King Louie', film: 'The Jungle Book', realm: 'animal-kingdom', type: 'villain',
+    emoji: '🦧',
+    shortBio: 'Ambitious orangutan who craves the power of fire and humanity',
+    aiDescription: 'Charming, comedic, but cunning. Wants to be more "human" and more powerful. Uses personality to disguise ambition.',
+    objectives: [
+      'Acquire fire, or any equivalent technology, from the Real World (Pixar) delegation',
+      'Build a monkey-kingdom bloc that votes as a unit in your favor',
+      'Charm your way into a leadership role on whatever governing body emerges from this summit'
+    ],
+    powers: [
+      { id: 'monkey-army', name: '🐒 Monkey Army', desc: 'Flood a location with monkey agents, disrupt a realm\'s operations for one turn' },
+      { id: 'charm-offensive', name: '🎷 Charm Offensive', desc: 'Your charisma wins over one neutral or undecided delegate, they side with you on the next vote' }
+    ]
+  },
+  {
+    id: 'mowgli', name: 'Mowgli', film: 'The Jungle Book', realm: 'animal-kingdom', type: 'hero',
+    emoji: '🧒',
+    shortBio: 'Human boy raised by animals, seeking where he truly belongs',
+    aiDescription: 'Resourceful, adventurous, adaptable. Raised by wolves in the jungle. Wants to find belonging while protecting loved ones.',
+    objectives: [
+      'Bridge the gap between the Animal Kingdom and the Real World delegation',
+      'Protect the jungle from exploitation by either side',
+      'Find the Red Flower (fire) and use it as a bargaining chip, not a weapon'
+    ],
+    powers: [
+      { id: 'raised-by-wolves', name: '🐺 Pack Instinct', desc: 'Call on the wolf pack, they can escort any delegate safely between realms undetected' },
+      { id: 'man-cub', name: '🔥 The Red Flower', desc: 'Wield fire, powerful enough to end a physical confrontation or clear a blocked path' }
+    ]
+  },
+  {
+    id: 'nick-wilde', name: 'Nick Wilde', film: 'Zootopia', realm: 'animal-kingdom', type: 'hero',
+    emoji: '🦊',
+    shortBio: 'Former con artist turned cop, street-smart with deep integrity',
+    aiDescription: 'Street-smart, cynical but has deep integrity. Former con artist. Uses wit and cleverness. Will do the right thing when it counts.',
+    objectives: [
+      'Expose manipulation within the committee, especially from delegates pretending to be heroes',
+      'Ensure predator species are not scapegoated for the Unraveling crisis',
+      'Work with Judy Hopps to build the cross-realm law enforcement task force'
+    ],
+    powers: [
+      { id: 'con-read', name: '🎭 Con Artist\'s Eye', desc: 'Detect a lie, force another delegate to reveal if their last statement was truthful' },
+      { id: 'hustle-network', name: '🦊 The Hustle', desc: 'Run a side scheme that generates resources (gold, information, or influence) outside the main committee session' }
+    ]
+  },
+  {
+    id: 'robin-hood', name: 'Robin Hood', film: 'Robin Hood', realm: 'animal-kingdom', type: 'hero',
+    emoji: '🏹',
+    shortBio: 'Principled fox who steals from the rich to protect the poor',
+    aiDescription: 'Principled, strategic, resourceful. Steals from rich, gives to poor. Works in small groups. Fights abuses of power, not in open battle.',
+    objectives: [
+      'Redistribute wealth and resources from the Princess Land to struggling realms',
+      'Oust Prince John from his position in the Animal Kingdom',
+      'Build a coalition of common-folk characters across realms to counterbalance royal power'
+    ],
+    powers: [
+      { id: 'rob-the-rich', name: '💰 Rob the Rich', desc: 'Seize resources from a wealthy realm and redirect them, affects the economy of both realms' },
+      { id: 'sherwood-ambush', name: '🏹 Sherwood Ambush', desc: 'Intercept a directive or shipment, delay its effects by one turn' }
+    ]
+  },
+  {
+    id: 'remy', name: 'Remy the Rat', film: 'Ratatouille', realm: 'animal-kingdom', type: 'hero',
+    emoji: '🐀',
+    shortBio: 'Passionate rat with a big dream and an even bigger moral compass',
+    aiDescription: 'Passionate, principled, strong moral compass. Believes talent can come from anywhere. Dreams big. Unlikely partnerships lead to great things.',
+    objectives: [
+      'Use culinary diplomacy to build bridges, a shared meal can end a rivalry',
+      'Establish a cross-realm trade network for food and resources',
+      'Prove that even the smallest and least-expected delegate can change the outcome'
+    ],
+    powers: [
+      { id: 'feast-diplomacy', name: '🍽️ Feast Diplomacy', desc: 'Host a meal, two delegates who attend cannot vote against each other for the next two turns' },
+      { id: 'rat-network', name: '🐀 Rat Network', desc: 'Your fellow rats are everywhere, gather intelligence from any kitchen, any palace, any realm' }
+    ]
+  },
+  {
+    id: 'prince-john', name: 'Prince John', film: 'Robin Hood', realm: 'animal-kingdom', type: 'villain',
+    emoji: '💰',
+    shortBio: 'Greedy, cowardly lion who taxes everyone for personal gain',
+    aiDescription: 'Greedy, cowardly, selfish. Taxes the poor to enrich himself. Throws tantrums. Wealthy but deeply loathed. Works closely with Sir Hiss.',
+    objectives: [
+      'Impose taxation rights on all inter-realm trade routes passing through Animal Kingdom',
+      'Legitimize your rule by getting the committee to formally recognize your authority',
+      'Secretly fund the House of Shadows in exchange for protection from Robin Hood'
+    ],
+    powers: [
+      { id: 'royal-tax', name: '💸 Royal Tax', desc: 'Impose a levy on a trade directive, extract resources from it before it takes effect' },
+      { id: 'sir-hiss', name: '🐍 Sir Hiss Influence', desc: 'Send your serpentine advisor to whisper in a delegate\'s ear, they change their vote on one issue' }
+    ]
+  },
+
+  // ── TWISTED DOMAIN ─────────────────────────────────────────
+  {
+    id: 'shan-yu', name: 'Shan Yu', film: 'Mulan', realm: 'twisted-domain', type: 'villain',
+    emoji: '⚔️',
+    shortBio: 'Disgraced Mongol general seeking revenge and conquest',
+    aiDescription: 'Battle-hardened, resentful, strategic. Disgraced and driven by revenge. Seeks to conquer and restore his honor through force.',
+    objectives: [
+      'Rebuild your forces using the chaos of the Unraveling as cover',
+      'Seize control of at least one productive realm (Princess Land preferred) by military force',
+      'Humiliate Mulan publicly, her reputation must fall for yours to rise'
+    ],
+    powers: [
+      { id: 'mongol-forces', name: '⚔️ Mongol Vanguard', desc: 'Launch a military strike on a realm, destabilizes it and forces other delegates to respond' },
+      { id: 'great-wall', name: '🧱 Breach the Wall', desc: 'Bypass any defensive directive, your forces ignore one protective measure this turn' }
+    ]
+  },
+  {
+    id: 'jafar', name: 'Jafar', film: 'Aladdin', realm: 'twisted-domain', type: 'villain',
+    emoji: '🐍',
+    shortBio: 'Narcissistic vizier obsessed with acquiring ultimate power',
+    aiDescription: 'Narcissistic, manipulative, obsessed with power. Belittles everyone. Sees the Unraveling as the perfect opportunity to seize control.',
+    objectives: [
+      'Locate the Loom of All Stories, it may grant the power to rewrite reality itself',
+      'Seize control of the Clubhouse portals to command all inter-realm travel',
+      'Turn the Kingdom Alliance against itself through careful manipulation'
+    ],
+    powers: [
+      { id: 'hypnosis-staff', name: '🐍 Hypnosis Staff', desc: 'Hypnotize one delegate, they support your next directive regardless of their true position' },
+      { id: 'grand-vizier', name: '🔮 Grand Vizier\'s Gambit', desc: 'Offer to "advise" a less savvy delegate, you gain co-authorship (and control) of their next crisis note' }
+    ]
+  },
+  {
+    id: 'maleficent', name: 'Maleficent', film: 'Maleficent', realm: 'twisted-domain', type: 'villain',
+    emoji: '🌑',
+    shortBio: 'Powerful sorceress driven by betrayal, emotionally guarded and strategic',
+    aiDescription: 'Powerful, wounded, emotionally guarded. Rules through dark magic. Driven by revenge but deeply strategic. Will not be made vulnerable again.',
+    objectives: [
+      'Reclaim the Moors and establish the Twisted Domain as a sovereign equal to Princess Land',
+      'Ensure no future Loom or equivalent can exile you from your rightful territory again',
+      'Find and destroy whoever stole the Loom, not to restore order, but to claim that power'
+    ],
+    powers: [
+      { id: 'dark-blessing', name: '🌑 Dark Curse', desc: 'Place a curse on a directive, it has the opposite effect of what was intended' },
+      { id: 'raven-network', name: '🐦 Raven Scouts', desc: 'Your raven Diaval scouts any realm, you learn all active crisis notes written there this turn' }
+    ]
+  },
+  {
+    id: 'yzma', name: 'Yzma', film: "The Emperor's New Groove", realm: 'twisted-domain', type: 'villain',
+    emoji: '⚗️',
+    shortBio: 'Eccentric alchemist and revenge-driven schemer who craves the throne',
+    aiDescription: 'Eccentric, revenge-obsessed alchemist. Creates elaborate schemes. Craves the throne. Relies on henchman Kronk for brute force.',
+    objectives: [
+      'Overthrow Emperor Kuzco and reclaim the Kuzconian throne once and for all',
+      'Use your alchemy to solve the Monsters Inc. energy crisis, as leverage, not charity',
+      'Convince the committee to give Twisted Domain full political legitimacy'
+    ],
+    powers: [
+      { id: 'potion', name: '⚗️ Mystery Potion', desc: 'Transform a delegate into something harmless for one turn, their actions are suspended while Kronk watches them' },
+      { id: 'lab-network', name: '🔬 Secret Lab', desc: 'Your hidden lab can synthesize a resource that another realm urgently needs, name your price' }
+    ]
+  },
+  {
+    id: 'cruella', name: 'Cruella de Vil', film: '101 Dalmatians', realm: 'twisted-domain', type: 'villain',
+    emoji: '🐾',
+    shortBio: 'Amoral fashion mogul who sees the chaos as her escape and opportunity',
+    aiDescription: 'Amoral, glamorous, manipulative. No magical powers but has influence and social pressure. Saw the Unraveling as a chance to escape imprisonment.',
+    objectives: [
+      'Build a fashion/media empire across realms, control the narrative, control the power',
+      'Use your influence to delegitimize the Bibbidi Bobbidi Bureau (the fairies have always oppressed you)',
+      'Escape any legal consequences for your past crimes by making yourself indispensable'
+    ],
+    powers: [
+      { id: 'media-spin', name: '📰 Media Spin', desc: 'Plant a story, alter how the public perceives any delegate or directive for the next turn' },
+      { id: 'social-pressure', name: '💅 Social Destruction', desc: 'Publicly humiliate a delegate, they lose credibility and their next speech carries half its normal weight' }
+    ]
+  },
+  {
+    id: 'mother-gothel', name: 'Mother Gothel', film: 'Tangled', realm: 'twisted-domain', type: 'villain',
+    emoji: '🌹',
+    shortBio: 'Master of emotional manipulation, wraps cruelty in the language of love',
+    aiDescription: 'Master manipulator. Uses guilt and flattery to maintain control. Appears as a devoted mother while being cold and calculating. Purely self-interested.',
+    objectives: [
+      'Get close to Rapunzel, her healing hair is the most valuable non-Loom magic in the realms',
+      'Position yourself as the caring, reasonable adult voice in a chaotic committee',
+      'Ensure the Twisted Domain gains access to Rapunzel\'s magic without anyone realizing your true motive'
+    ],
+    powers: [
+      { id: 'guilt-trip', name: '💔 Guilt Trip', desc: 'Emotionally manipulate one hero delegate, they feel obligated to support your next action' },
+      { id: 'tower-prison', name: '🗼 The Tower', desc: 'Isolate a delegate, they are cut off from bilateral communications for one turn' }
+    ]
+  },
+
+  // ── PRINCESS LAND ──────────────────────────────────────────
+  {
+    id: 'prince-hans', name: 'Prince Hans', film: 'Frozen', realm: 'princess-land', type: 'villain',
+    emoji: '🎭',
+    shortBio: 'Charming schemer playing the long game, builds alliances to betray',
+    aiDescription: 'Charming, strategic, patient. Builds alliances he plans to betray. Plays the long game. Appears cooperative and reasonable while advancing his agenda.',
+    objectives: [
+      'Build the largest alliance in the committee, then betray it at the critical moment',
+      'Claim the Clubhouse by positioning yourself as a neutral peacekeeper',
+      'Remove Anna and Elsa from power in Arendelle by exposing Elsa\'s accidental Agrabah freeze'
+    ],
+    powers: [
+      { id: 'trusted-face', name: '😊 Trusted Face', desc: 'You appear as a "hero" for one turn, hero delegates cannot vote against you until the mask slips' },
+      { id: 'alliance-betrayal', name: '🗡️ The Betrayal', desc: 'Reveal your true nature, dramatically switch sides, taking 1-2 delegates you recruited with you' }
+    ]
+  },
+  {
+    id: 'lady-tremaine', name: 'Lady Tremaine', film: 'Cinderella', realm: 'princess-land', type: 'villain',
+    emoji: '🐈‍⬛',
+    shortBio: 'Cold, calculating stepmother who controls through social pressure',
+    aiDescription: 'Cold, calculating, controlled. Never raises her voice. Methodically dismantles threats. Wants status and security at any cost.',
+    objectives: [
+      'Secure noble titles and land rights for your daughters in whatever new power structure emerges',
+      'Undermine Cinderella\'s credibility, she must not become a unifying figurehead',
+      'Control Princess Land\'s trade policy to extract maximum wealth for your family'
+    ],
+    powers: [
+      { id: 'quiet-cruelty', name: '🐈‍⬛ Quiet Cruelty', desc: 'Methodically block a delegate\'s proposal, no dramatic opposition, just bureaucratic obstruction' },
+      { id: 'social-gatekeeping', name: '🏰 Gatekeeping', desc: 'Control who speaks in a formal session, you chair one round and determine the speaking order' }
+    ]
+  },
+  {
+    id: 'gaston', name: 'Gaston', film: 'Beauty and the Beast', realm: 'princess-land', type: 'villain',
+    emoji: '💪',
+    shortBio: 'Vain, powerful hunter motivated by pride and the need to be admired',
+    aiDescription: 'Vain, physically dominant, manipulative. Best hunter in his village. Motivated by pride. Needs to be seen as superior and powerful.',
+    objectives: [
+      'Lead the "military solution" faction, the Loom can be taken by force if you\'re strong enough',
+      'Rally the common people of Princess Land behind you as their champion',
+      'Prove yourself a greater hero than any in the Kingdom Alliance'
+    ],
+    powers: [
+      { id: 'mob-rally', name: '🔦 Rally the Mob', desc: 'Rouse the common citizens, creates public pressure that forces a directive to a popular vote' },
+      { id: 'hunting-party', name: '🏹 Hunting Party', desc: 'Track down a specific target, locate a delegate who is hiding or acting anonymously' }
+    ]
+  },
+  {
+    id: 'anna', name: 'Anna', film: 'Frozen', realm: 'princess-land', type: 'hero',
+    emoji: '❄️',
+    shortBio: 'Warm, determined Queen of Arendelle who leads through cooperation',
+    aiDescription: 'Warm, determined, empathetic. Queen of Arendelle. Values teamwork and compromise. Wants to stop the Unraveling without kingdoms turning on each other.',
+    objectives: [
+      'Protect Elsa from being blamed for the Agrabah-Arendelle merge',
+      'Build a formal joint diplomatic compact between the largest hero factions',
+      'Find a peaceful resolution to the Unraveling, war would be catastrophic for Arendelle'
+    ],
+    powers: [
+      { id: 'arendelle-treaty', name: '📜 Arendelle Compact', desc: 'Draft a formal alliance, two realms are bound together; attacks on one trigger the other\'s defense' },
+      { id: 'act-of-true-love', name: '❤️ Act of True Love', desc: 'Undo the consequences of one failed or destructive directive, motivated by love, not strategy' }
+    ]
+  },
+  {
+    id: 'kuzco', name: 'Emperor Kuzco', film: "The Emperor's New Groove", realm: 'princess-land', type: 'neutral',
+    emoji: '🦙',
+    shortBio: 'Arrogant, pampered Emperor with sharp instincts and untrustworthy advisors',
+    aiDescription: 'Arrogant, sassy, pampered. Sharp instincts. Surrounded by advisors who do not trust him. Must move carefully to avoid being undermined.',
+    objectives: [
+      'Ensure the Kuzconian Empire emerges from this crisis with more territory, not less',
+      'Stop Yzma from using this summit to reclaim power she never deserved',
+      'Become the richest and most important emperor in any post-Unraveling settlement'
+    ],
+    powers: [
+      { id: 'imperial-wealth', name: '🏛️ Imperial Treasury', desc: 'Deploy Kuzconian gold to fund a directive, doubles its impact but creates a debt others can call in' },
+      { id: 'kuzco-decree', name: '👑 Imperial Decree', desc: 'Unilaterally declare something in your realm, doesn\'t require a vote, but invites backlash' }
+    ]
+  },
+  {
+    id: 'cinderella', name: 'Cinderella', film: 'Cinderella', realm: 'princess-land', type: 'hero',
+    emoji: '👗',
+    shortBio: 'Compassionate princess who champions the voiceless, widely trusted',
+    aiDescription: 'Compassionate, resilient. Has seen both sides of life. Champions those without a seat at the table. Widely respected and trusted by all.',
+    objectives: [
+      'Ensure the Unraveling solution protects common citizens, not just royalty',
+      'Broker peace between Lady Tremaine\'s faction and the progressive hero alliance',
+      'Use your unique cross-class credibility to unite delegates who otherwise would never cooperate'
+    ],
+    powers: [
+      { id: 'bibbidi-connection', name: '✨ Fairy Godmother\'s Grace', desc: 'Call in a favor from the Bibbidi Bobbidi Bureau, accelerate the Loom recovery by a significant amount' },
+      { id: 'common-voice', name: '🗣️ Voice of the Commons', desc: 'Your speech carries the moral weight of all ordinary citizens, a directive you endorse is very hard to vote against' }
+    ]
+  },
+  {
+    id: 'tiana', name: 'Tiana', film: 'The Princess and the Frog', realm: 'princess-land', type: 'hero',
+    emoji: '🌶️',
+    shortBio: 'Hardworking, ambitious princess who earned every inch of her success',
+    aiDescription: 'Hardworking, ambitious, values love, friendship, and balance. Earned her place through determination. Practical and goal-oriented.',
+    objectives: [
+      'Establish a cross-realm economic development fund to stabilize struggling realms',
+      'Build a permanent trade hub in Princess Land that everyone benefits from',
+      'Expose and neutralize Dr. Facilier\'s shadow-dealings before they corrupt the summit'
+    ],
+    powers: [
+      { id: 'restaurant-network', name: '🍲 Restaurant Network', desc: 'Your New Orleans connections span the bayou, gather intelligence on any supernatural dealings nearby' },
+      { id: 'hard-work', name: '💼 The Grind', desc: 'Work through the night, you produce double the output from your next directive or crisis note' }
+    ]
+  },
+  {
+    id: 'rapunzel', name: 'Rapunzel', film: 'Tangled', realm: 'princess-land', type: 'hero',
+    emoji: '💛',
+    shortBio: 'Creative, brave princess with magical healing hair and an open heart',
+    aiDescription: 'Creative, compassionate, brave. Determined to see the world. Her healing magical hair is a powerful and sought-after asset.',
+    objectives: [
+      'Use your healing magic to stabilize a realm boundary that is actively collapsing',
+      'Identify and confront Mother Gothel\'s scheme before she exploits you again',
+      'Forge a personal connection with at least three delegates from entirely different realms'
+    ],
+    powers: [
+      { id: 'healing-hair', name: '💛 Healing Hair', desc: 'Use your magic to heal, restore a realm\'s stability and reduce the Unraveling by a significant amount' },
+      { id: 'sun-drop', name: '☀️ Sun Drop Power', desc: 'Release a burst of golden magic, temporarily illuminates the Shadow Realm, revealing one secret within it' }
+    ]
+  },
+  {
+    id: 'dr-facilier', name: 'Dr. Facilier', film: 'The Princess and the Frog', realm: 'princess-land', type: 'villain',
+    emoji: '🃏',
+    shortBio: 'Charismatic dark magic dealer, plays a dangerous game for himself',
+    aiDescription: 'Charismatic, manipulative, self-serving. Makes deals with spirits but ultimately for himself. Plays a dangerous game with unpredictable loyalties.',
+    objectives: [
+      'Use the Unraveling to expand your deal-making network into new realms, the spirits grow hungry',
+      'Find the Loom, it may hold shadow-magic that could free you from your debt to the Friends on the Other Side',
+      'Avoid the wrath of your spirit patrons while running schemes that benefit only you'
+    ],
+    powers: [
+      { id: 'tarot-read', name: '🃏 Tarot Reading', desc: 'Reveal the true objective of any one delegate, you see their private goals' },
+      { id: 'shadow-deal', name: '🌑 Deal with the Other Side', desc: 'Make a pact with dark spirits for a powerful one-time effect, but the debt must be repaid next turn' }
+    ]
+  },
+  {
+    id: 'mulan', name: 'Mulan', film: 'Mulan', realm: 'princess-land', type: 'hero',
+    emoji: '🌸',
+    shortBio: 'Courageous warrior who defied all expectations, skilled in strategy and combat',
+    aiDescription: 'Courageous, skilled in combat and strategy. Defied gender expectations. Deeply loyal to family and justice. Thinks creatively under pressure.',
+    objectives: [
+      'Defeat Shan Yu definitively, his presence at this summit is an ongoing threat',
+      'Represent China\'s interests and ensure the Twisted Domain cannot be used as a base for conquest',
+      'Prove that unconventional thinking beats brute force, and get the committee to see it too'
+    ],
+    powers: [
+      { id: 'cannon-gambit', name: '🎆 Cannon Gambit', desc: 'A daring, unorthodox plan, high risk, high reward. Roll the dice on a bold directive.' },
+      { id: 'imperial-army', name: '🏯 Imperial Army', desc: 'Deploy disciplined Chinese forces to counter any military action on the board' }
+    ]
+  },
+  {
+    id: 'elsa', name: 'Elsa', film: 'Frozen', realm: 'princess-land', type: 'hero',
+    emoji: '🌨️',
+    shortBio: '5th Spirit of the Enchanted Forest, powerful but terrified of hurting others',
+    aiDescription: 'Ice sorceress and 5th spirit of the Enchanted Forest. Afraid of hurting others. Will protect those affected by the realm merging at all costs.',
+    objectives: [
+      'Stop the Arendelle-Agrabah merge before people are hurt by the climate collision',
+      'Find a way to use your elemental power constructively in the Loom recovery effort',
+      'Prove that magic can be a source of healing, not just destruction'
+    ],
+    powers: [
+      { id: 'freeze-border', name: '❄️ Freeze the Border', desc: 'Temporarily stabilize a collapsing realm boundary, reduces the Unraveling for two turns' },
+      { id: 'ice-bridge', name: '🌉 Ice Bridge', desc: 'Create a passage between two realms that bypasses the Clubhouse portals' }
+    ]
+  },
+  {
+    id: 'flynn-ryder', name: 'Flynn Ryder', film: 'Tangled', realm: 'princess-land', type: 'hero',
+    emoji: '🗡️',
+    shortBio: 'Charming, witty former thief, ultimately selfless and fiercely loyal',
+    aiDescription: 'Charming, witty, values freedom and independence. Appears selfish but is ultimately selfless and loyal. Uses humor and cleverness.',
+    objectives: [
+      'Keep Rapunzel safe from Mother Gothel\'s scheming at all costs',
+      'Use your thief\'s expertise to recover something important that has been stolen (the Loom?)',
+      'Make everyone underestimate you until the moment it matters most'
+    ],
+    powers: [
+      { id: 'thief-skills', name: '🎒 Thief\'s Satchel', desc: 'Steal a directive, item, or piece of intelligence from another delegate before it takes effect' },
+      { id: 'smolder', name: '😏 The Smolder', desc: 'Charm your way through, bypass one bureaucratic or diplomatic obstacle without a vote' }
+    ]
+  },
+  {
+    id: 'alice', name: 'Alice', film: 'Alice in Wonderland', realm: 'princess-land', type: 'hero',
+    emoji: '🐛',
+    shortBio: 'Curious girl from the real world who craves order and sanity',
+    aiDescription: 'Curious, imaginative, craves logic and order. Has reality-bending powers in magical realms. Tires of nonsense and chaos quickly.',
+    objectives: [
+      'Make sense of this nonsensical committee, impose some logical structure on the proceedings',
+      'Use your experience with Wonderland to navigate impossible-seeming problems',
+      'Find a way home, if the realms collapse, where does that leave you?'
+    ],
+    powers: [
+      { id: 'grow-shrink', name: '🍄 Eat Me / Drink Me', desc: 'Change the scale of a problem, make a major crisis manageable, or a small issue suddenly critical' },
+      { id: 'wonderland-logic', name: '🐛 Wonderland Logic', desc: 'Find the absurd solution, propose something that makes no conventional sense but actually works' }
+    ]
+  },
+  {
+    id: 'queen-of-hearts', name: 'Queen of Hearts', film: 'Alice in Wonderland', realm: 'princess-land', type: 'villain',
+    emoji: '🃏',
+    shortBio: 'Explosive ruler who controls through fear, authority more fragile than it appears',
+    aiDescription: 'Explosive, irrational, demands absolute obedience. Controls through fear. Her authority is fragile beneath the intimidation. Obsessed with control.',
+    objectives: [
+      'Take control of the Clubhouse, whoever controls it can set the rules, just like in Wonderland',
+      'Order everyone around without consequence, the summit must recognize your authority',
+      'Execute (or at least humiliate) anyone who questions your judgment'
+    ],
+    powers: [
+      { id: 'off-with-heads', name: '🗡️ Off With Their Heads!', desc: 'Threaten public execution, a delegate either complies with your demand or faces severe political consequences' },
+      { id: 'card-soldiers', name: '♥️ Card Soldiers', desc: 'Deploy your army to physically control a location, no one enters or exits that realm this turn without your permission' }
+    ]
+  },
+  {
+    id: 'king-candy', name: 'King Candy', film: 'Wreck-It Ralph', realm: 'princess-land', type: 'villain',
+    emoji: '🍭',
+    shortBio: 'Eccentric ruler (secretly Turbo), manipulative and increasingly unstable',
+    aiDescription: 'Eccentric, manipulative, obsessive about power. Actually Turbo in disguise. Increasingly erratic and dangerous. Will do anything to stay in control.',
+    objectives: [
+      'Prevent anyone from discovering your true identity as Turbo',
+      'Hack into the committee\'s governing framework just like you hacked Sugar Rush',
+      'Ensure the new power structure has a permanent place for you, by any means'
+    ],
+    powers: [
+      { id: 'code-hack', name: '💻 Reality Hack', desc: 'Alter the rules of one directive after it has already passed, Turbo-level code manipulation' },
+      { id: 'sugar-rush', name: '🏎️ Sugar Rush', desc: 'Force through a directive at blinding speed, no debate, straight to vote, no one can respond in time' }
+    ]
+  },
+  {
+    id: 'hercules', name: 'Hercules', film: 'Hercules', realm: 'princess-land', type: 'hero',
+    emoji: '⚡',
+    shortBio: 'Son of gods with immense strength, true heroism is about sacrifice',
+    aiDescription: 'Incredibly strong, compassionate, courageous, selfless. Learned heroism is about sacrifice for others, not glory. What he lacks in cleverness he makes up in heart.',
+    objectives: [
+      'Prove yourself a true hero by taking on the most dangerous aspect of the Unraveling crisis',
+      'Confront Hades and neutralize his interference in this committee',
+      'Restore balance between the mortal realms and the divine, Olympus has a stake in this'
+    ],
+    powers: [
+      { id: 'herculean-strength', name: '💪 Herculean Feat', desc: 'Accomplish something physically impossible, move a realm\'s population, lift a collapsed border, clear a path' },
+      { id: 'olympian-favor', name: '⚡ Olympian Favor', desc: 'Call on the gods for help, a one-time divine intervention that bypasses all villainous opposition' }
+    ]
+  },
+  {
+    id: 'aladdin', name: 'Aladdin', film: 'Aladdin', realm: 'princess-land', type: 'hero',
+    emoji: '🪔',
+    shortBio: 'Street-smart thief with access to genie magic and a drive for justice',
+    aiDescription: 'Street-smart, skilled in deception and disguise. Has access to genie magic (nearly unlimited). Driven by justice for the oppressed, not personal power.',
+    objectives: [
+      'Use genie magic to accelerate the Loom recovery, wishes are powerful but limited',
+      'Expose Jafar\'s manipulations before they poison the whole committee',
+      'Ensure Agrabah is restored from the Arendelle-snow merging before it destroys the city'
+    ],
+    powers: [
+      { id: 'wish', name: '🪔 Spend a Wish', desc: 'Use one of three wishes, extremely powerful, nearly limitless effect, but wishes are finite (3 total)' },
+      { id: 'master-disguise', name: '🎭 Prince Ali Disguise', desc: 'Impersonate another delegate or a neutral party to gather intelligence or pass a directive under false identity' }
+    ]
+  },
+  {
+    id: 'peter-pan', name: 'Peter Pan', film: 'Peter Pan', realm: 'princess-land', type: 'hero',
+    emoji: '✨',
+    shortBio: 'Eternal boy who refuses to grow up, free-spirited but struggles with responsibility',
+    aiDescription: 'Free-spirited, imaginative, adventurous. Refuses to grow up or take responsibility. Loves freedom but struggles with maturity and understanding others.',
+    objectives: [
+      'Keep Neverland free and separate, no realm federation should include it',
+      'Get back to Neverland, which has drifted dangerously close to Beast\'s Castle',
+      'Have a proper adventure, the Unraveling is the most exciting thing that\'s ever happened'
+    ],
+    powers: [
+      { id: 'pixie-dust', name: '✨ Pixie Dust', desc: 'Grant flight to an ally, they can travel between realms instantly this turn, bypassing all obstacles' },
+      { id: 'lost-boys', name: '🏴‍☠️ Lost Boys Raid', desc: 'Your Lost Boys ambush a villain\'s operation, disrupt their next crisis note or directive' }
+    ]
+  },
+
+  // ── REAL WORLD (PIXAR) ─────────────────────────────────────
+  {
+    id: 'syndrome', name: 'Syndrome', film: 'The Incredibles', realm: 'real-world', type: 'villain',
+    emoji: '🤖',
+    shortBio: 'Tech genius who weaponized rejection, craves validation more than victory',
+    aiDescription: 'Brilliant tech villain. Craves validation over victory. Ego is his weakness. Built an empire from rejection. Gets sloppy when he thinks he has already won.',
+    objectives: [
+      'Sell Omnidroid technology to multiple factions, if everyone has a weapon, no one is super',
+      'Use this crisis to prove your brilliance is greater than any hero\'s natural ability',
+      'Steal the Loom design specs, if you can reverse-engineer it, you can rewrite any story you want'
+    ],
+    powers: [
+      { id: 'omnidroid', name: '🤖 Omnidroid Deployment', desc: 'Deploy an Omnidroid to a realm, it suppresses all powers and abilities in that realm for one turn' },
+      { id: 'zero-point', name: '⚡ Zero-Point Energy', desc: 'Freeze any one delegate or directive in place, it cannot act or take effect this turn' }
+    ]
+  },
+  {
+    id: 'charles-muntz', name: 'Charles Muntz', film: 'UP', realm: 'real-world', type: 'villain',
+    emoji: '🔭',
+    shortBio: 'Obsessive explorer who can no longer distinguish legacy from destruction',
+    aiDescription: 'Legendary but obsessive explorer. Can no longer tell protecting his legacy from destroying everything around him. Paranoid and dangerous.',
+    objectives: [
+      'Claim the Shadow Realm as your greatest discovery, the ultimate restoration of your reputation',
+      'Treat anyone who gets close to the Loom search as a rival to be eliminated',
+      'Prove to the world that Charles Muntz was right all along'
+    ],
+    powers: [
+      { id: 'dogs', name: '🐕 Dog Army', desc: 'SQUIRREL, your trained dog army creates a distraction, disrupting any ongoing action in a realm' },
+      { id: 'spirit-of-adventure', name: '🚀 Spirit of Adventure', desc: 'Your airship can transport a large group between realms faster than the Clubhouse portals' }
+    ]
+  },
+  {
+    id: 'russell', name: 'Russell', film: 'UP', realm: 'real-world', type: 'hero',
+    emoji: '🎽',
+    shortBio: 'Energetic, optimistic wilderness explorer who believes in the power of teamwork',
+    aiDescription: 'Energetic, optimistic, brave, loyal. Believes in teamwork and protecting the vulnerable. Naturally brings people together. Inexperienced but pure of heart.',
+    objectives: [
+      'Earn your Wilderness Explorer badge for "assisting someone in a crisis", this definitely counts',
+      'Protect the smaller, less powerful realms from being exploited by bigger powers',
+      'Befriend at least one villain, everyone deserves a second chance'
+    ],
+    powers: [
+      { id: 'wilderness-badge', name: '🏕️ Wilderness Training', desc: 'Survive anything, you can navigate any hostile realm condition without penalty' },
+      { id: 'kevin', name: '🐦 Kevin the Bird', desc: 'Your giant colorful bird friend creates a magnificent diversion, you complete a secret action undetected' }
+    ]
+  },
+  {
+    id: 'chef-skinner', name: 'Chef Skinner', film: 'Ratatouille', realm: 'real-world', type: 'villain',
+    emoji: '👨‍🍳',
+    shortBio: 'Bitter former restaurant owner driven by culinary revenge against Remy',
+    aiDescription: 'Bitter, spiteful, revenge-driven. Lost his restaurant to Remy and Linguini. Singularly focused on culinary revenge.',
+    objectives: [
+      'Expose Remy as a fraud and a health hazard, rats do not belong in any position of authority',
+      'Reclaim your culinary legacy through the chaos of the Unraveling',
+      'Corner the food supply across realms, hunger is the greatest leverage of all'
+    ],
+    powers: [
+      { id: 'gusteau-brand', name: '🍽️ Gusteau\'s Brand', desc: 'Leverage the famous name, propose a food-aid directive that puts you in charge of the supply chain' },
+      { id: 'expose-fraud', name: '📸 Exposure', desc: 'Publicly reveal a secret, expose a rat, a disguise, or a false credential that another delegate is using' }
+    ]
+  },
+  {
+    id: 'buzz-lightyear', name: 'Buzz Lightyear', film: 'Toy Story', realm: 'real-world', type: 'hero',
+    emoji: '🚀',
+    shortBio: 'Disciplined Space Ranger who lives by a code of honor and courage',
+    aiDescription: 'Disciplined, confident, loyal, brave. Lives by a code. Takes everything seriously. Never hesitates to put himself in danger for others.',
+    objectives: [
+      'Establish Star Command protocol in the committee, structure, discipline, and chain of command',
+      'Stop Emperor Zurg from exploiting the Unraveling for his own conquest plans',
+      'Recover the Loom through proper Star Command field operations, to infinity and beyond'
+    ],
+    powers: [
+      { id: 'star-command', name: '🚀 Star Command Authorization', desc: 'A directive you co-sponsor carries official Star Command authority, it is treated as law' },
+      { id: 'space-ranger', name: '🛸 Space Ranger Field Op', desc: 'Execute a precision mission, recover a specific item, rescue a specific delegate, or neutralize a threat' }
+    ]
+  },
+  {
+    id: 'woody', name: 'Woody', film: 'Toy Story', realm: 'real-world', type: 'hero',
+    emoji: '🤠',
+    shortBio: 'Loyal cowboy leader, occasionally insecure but ultimately selfless and resourceful',
+    aiDescription: 'Loyal cowboy leader. Occasionally insecure but ultimately selfless. Strong planner under pressure. Gives up everything for those he loves.',
+    objectives: [
+      'Keep the Real World delegation unified, if Buzz and the others splinter, everything falls apart',
+      'Find a way to get the toys back to their owners, the Unraveling has separated many',
+      'Be the leader you know you can be, not the one who feels threatened by Buzz'
+    ],
+    powers: [
+      { id: 'pull-string', name: '🤠 There\'s a Snake in My Boot', desc: 'Your unpredictable pull-string creates confusion, disrupts a villain\'s plan at a critical moment' },
+      { id: 'toy-solidarity', name: '🧸 Toy Solidarity', desc: 'Rally all toy-like or small/overlooked delegates, they vote as a bloc on your next directive' }
+    ]
+  },
+  {
+    id: 'emperor-zurg', name: 'Emperor Zurg', film: 'Toy Story', realm: 'real-world', type: 'villain',
+    emoji: '👾',
+    shortBio: 'Power-hungry villain who sees the chaos as the perfect conquest opportunity',
+    aiDescription: 'Power-hungry, dramatic, expansionist. Sees the Unraveling as a conquest opportunity. Will cooperate temporarily but his goal is total domination.',
+    objectives: [
+      'Conquer at least two realms before the Loom is restored and boundaries are re-established',
+      'Defeat Buzz Lightyear, it is personal',
+      'Position your forces at the Clubhouse before the summit ends'
+    ],
+    powers: [
+      { id: 'ion-blaster', name: '👾 Ion Blaster', desc: 'Fire on a directive, destroy it before it passes, regardless of the vote count' },
+      { id: 'evil-empire', name: '🏰 Evil Empire', desc: 'Declare imperial dominion over a realm, it becomes your territory, though others will resist' }
+    ]
+  },
+  {
+    id: 'mr-incredible', name: 'Mr. Incredible', film: 'The Incredibles', realm: 'real-world', type: 'hero',
+    emoji: '💥',
+    shortBio: 'Physically powerful superhero, devoted to protecting those he loves',
+    aiDescription: 'Incredibly physically powerful. Occasionally glory-seeking but ultimately devoted to protecting his family and people. His strength is devotion, not just muscles.',
+    objectives: [
+      'Show your family that you can be the hero they need, not just the one you want to be',
+      'Stop Syndrome from selling weapons technology to the wrong realms',
+      'Establish the Real World as a responsible military power that protects, not exploits, other realms'
+    ],
+    powers: [
+      { id: 'super-strength', name: '💥 Superhuman Strength', desc: 'Physically overcome any obstacle, structural collapse, closed border, physical confrontation' },
+      { id: 'hero-coalition', name: '🦸 Super Coalition', desc: 'Rally all superhero delegates, they act as a unified defensive force against the next villain action' }
+    ]
+  },
+  {
+    id: 'elastagirl', name: 'Mrs. Incredible / Elastagirl', film: 'The Incredibles', realm: 'real-world', type: 'hero',
+    emoji: '🦸‍♀️',
+    shortBio: 'Smart, resourceful superhero mother, practical team leader who adapts to anything',
+    aiDescription: 'Smart, resourceful, adaptable. Practical team leader. Resilient and determined. Values responsibility and protecting those under her care.',
+    objectives: [
+      'Keep your family safe, if Bob keeps running into danger without a plan, step in',
+      'Investigate the Screenslaver connection, someone is manipulating delegates through screens',
+      'Build a practical, implementable plan for the Loom recovery that actually has a chance of working'
+    ],
+    powers: [
+      { id: 'elasticity', name: '🦸‍♀️ Elastic Infiltration', desc: 'Slip through any security, gather intelligence from a locked or restricted location undetected' },
+      { id: 'devtech-connect', name: '📡 DevTech Link', desc: 'Use Evelyn Deavor\'s technology network to broadcast a message to all delegates simultaneously' }
+    ]
+  },
+  {
+    id: 'frozone', name: 'Frozone', film: 'The Incredibles', realm: 'real-world', type: 'hero',
+    emoji: '🧊',
+    shortBio: 'Cool, charismatic ice-generating superhero and loyal best friend',
+    aiDescription: 'Cool, charismatic, quick-witted. Ice-generating superhero. Loyal best friend. Balances duty and personal life. Reliable in a crisis.',
+    objectives: [
+      'Have you seen my super suit? More importantly, keep the Real World delegation\'s morale up',
+      'Coordinate with Elsa, two ice-powered characters working together could seal multiple realm boundaries',
+      'Make sure this crisis doesn\'t ruin date night. Honey? HONEY?!'
+    ],
+    powers: [
+      { id: 'ice-slide', name: '🧊 Ice Slide Express', desc: 'Rapid deployment, transport yourself or an ally anywhere on the board this turn instantly' },
+      { id: 'freeze-zone', name: '❄️ Freeze Zone', desc: 'Lock down a conflict area, no combat or hostile actions can take place there for one turn' }
+    ]
+  },
+  {
+    id: 'doofenshmirtz', name: 'Dr. Doofenshmirtz', film: 'Phineas and Ferb', realm: 'real-world', type: 'villain',
+    emoji: '🔬',
+    shortBio: 'Eccentric evil scientist, more comical than threatening, oddly lovable',
+    aiDescription: 'Eccentric evil scientist. More comic than threatening. Oddly lovable. Motivated by insecurity and ridiculous personal grudges. Schemes are elaborate and usually backfire.',
+    objectives: [
+      'Take over the Tri-State Area, if you can\'t do it at home, maybe one of these realms will work',
+      'Build an -inator that solves the Loom crisis (for a price)',
+      'Get Perry the Platypus to acknowledge that you are at least a little bit threatening'
+    ],
+    powers: [
+      { id: 'inator', name: '🔬 -Inator Device', desc: 'Deploy an elaborate -inator that does something very specific, usually useful, occasionally catastrophic, always over-engineered' },
+      { id: 'backstory', name: '😢 Tragic Backstory', desc: 'Deliver your backstory, other delegates are so moved (or bored) that a villain vote fails to organize against you' }
+    ]
+  },
+  {
+    id: 'perry', name: 'Perry the Platypus', film: 'Phineas and Ferb', realm: 'real-world', type: 'hero',
+    emoji: '🦆',
+    shortBio: 'Focused intelligence agent, works through action, not politics',
+    aiDescription: 'Focused, action-oriented intelligence agent. Supports cooperation between kingdoms. Works through direct intervention. Avoids political arguments.',
+    objectives: [
+      'Stop Doofenshmirtz before he accidentally makes everything worse with an -inator',
+      'Locate the Loom using O.W.C.A. field intelligence, agencies have resources politicians don\'t',
+      'Maintain cover as an ordinary platypus in public while operating covertly'
+    ],
+    powers: [
+      { id: 'owca', name: '🕵️ O.W.C.A. Intelligence', desc: 'The Organization Without a Cool Acronym has agents everywhere, you know exactly what two delegates are secretly planning' },
+      { id: 'covert-op', name: '🦆 Covert Operation', desc: 'Execute a mission silently, your crisis note has no chance of being detected or intercepted this turn' }
+    ]
+  },
+  {
+    id: 'lightning-mcqueen', name: 'Lightning McQueen', film: 'Cars', realm: 'real-world', type: 'hero',
+    emoji: '🏎️',
+    shortBio: 'Competitive champion racer, hot-headed but ultimately selfless',
+    aiDescription: 'Competitive, hot-headed, high willpower. Multi-time champion. Ultimately selfless. Makes up in determination what he lacks in strategy.',
+    objectives: [
+      'Win, not just the race, but this whole crisis. Ka-chow.',
+      'Ensure Radiator Springs and the Cars world isn\'t forgotten in whatever inter-realm structure emerges',
+      'Help Doc Hudson\'s legacy mean something, champions help others, not just themselves'
+    ],
+    powers: [
+      { id: 'ka-chow', name: '⚡ Ka-Chow!', desc: 'Charge through, execute a directive or take an action faster than anyone can block or respond' },
+      { id: 'piston-cup', name: '🏆 Piston Cup Credibility', desc: 'Your celebrity status rallies public support, common-people delegates side with you on any populist directive' }
+    ]
+  },
+  {
+    id: 'kermit', name: 'Kermit the Frog', film: 'The Muppets', realm: 'real-world', type: 'hero',
+    emoji: '🐸',
+    shortBio: 'Beloved pop culture icon with a cult of personality and genuine heart',
+    aiDescription: 'Beloved, charismatic, genuine. Has a cult of personality. Uses warmth and humor to lead. Navigates a complicated personal life with Miss Piggy.',
+    objectives: [
+      'Use your cultural influence to build public support for a peaceful resolution',
+      'Keep Miss Piggy and your complicated relationship from derailing the committee proceedings',
+      'Make the committee realize that putting on a show, a collaborative one, might actually help'
+    ],
+    powers: [
+      { id: 'cult-of-personality', name: '🐸 It\'s Not Easy Being Green', desc: 'Your cultural cachet is massive, a speech from Kermit generates a public opinion wave in any realm' },
+      { id: 'muppet-show', name: '🎭 The Muppet Show', desc: 'Host a diplomatic event, tensions lower, delegates who refuse to speak start talking, Unraveling decreases' }
+    ]
+  },
+  {
+    id: 'miss-piggy', name: 'Miss Piggy', film: 'The Muppets', realm: 'real-world', type: 'hero',
+    emoji: '💄',
+    shortBio: 'Wealthy financier and expert fighter, vain but committed to good',
+    aiDescription: 'Wealthy, strong-willed, expert fighter. Vain but ultimately commits to good due to her care for Kermit. A formidable ally with a large bank account.',
+    objectives: [
+      'Fund the Loom recovery effort, money talks in any realm',
+      'Make sure everyone knows who the most important delegate in this room is (you)',
+      'Protect Kermit from anyone who threatens him, HI-YA'
+    ],
+    powers: [
+      { id: 'hi-ya', name: '💥 HI-YA!', desc: 'Deliver a karate chop, physically incapacitate a villain delegate for one turn' },
+      { id: 'piggy-bank', name: '💰 Miss Piggy\'s Bank', desc: 'Finance any directive, you pay for it, meaning it passes regardless of other delegates\' resource objections' }
+    ]
+  },
+
+  // ── MONSTERS INC. ──────────────────────────────────────────
+  {
+    id: 'randall', name: 'Randall', film: 'Monsters, Inc.', realm: 'monsters-inc', type: 'villain',
+    emoji: '🦎',
+    shortBio: 'Jealous, spiteful scarer driven by rivalry with Sully, wants the old ways back',
+    aiDescription: 'Jealous, spiteful. Driven by rivalry with Sully going back to college. Wants to expand scare operations and reclaim the monopoly on Earth children.',
+    objectives: [
+      'Take over Monsters Inc. from Sully, this crisis is your chance to prove he was always the wrong choice',
+      'Rebuild the Scream Extractor program, the energy crisis justifies any means necessary',
+      'Make a secret deal with the Real World delegation to regain access to children'
+    ],
+    powers: [
+      { id: 'camouflage', name: '🦎 Camouflage', desc: 'Become invisible, attend any bilateral meeting or read any crisis note without being detected' },
+      { id: 'scream-extractor', name: '😱 Scream Extractor', desc: 'Force a fear response from the committee, generate scream energy, but at a severe diplomatic cost' }
+    ]
+  },
+  {
+    id: 'waternoose', name: 'Henry J. Waternoose III', film: 'Monsters, Inc.', realm: 'monsters-inc', type: 'villain',
+    emoji: '🕷️',
+    shortBio: 'Former CEO who believes extreme measures are necessary to maintain order',
+    aiDescription: 'Former CEO. Values order, control, and stability above individual freedoms. Believes extreme measures may be necessary to stop the collapse of the realms.',
+    objectives: [
+      'Restore the old Monsters Inc. model, by any means necessary',
+      'Use the energy crisis to position yourself as indispensable to the Monsters Inc. delegation',
+      'Get the committee to officially sanction child abduction as an "energy solution", frame it as necessity'
+    ],
+    powers: [
+      { id: 'corporate-authority', name: '📋 Corporate Override', desc: 'Overrule Sully on any internal Monsters Inc. decision, your former CEO authority still carries weight' },
+      { id: 'banishment', name: '🚪 Banishment', desc: 'Exile a delegate from the Monsters Inc. delegation, they lose their realm\'s representation until reinstated' }
+    ]
+  },
+  {
+    id: 'mike-wazowski', name: 'Mike Wazowski', film: 'Monsters, Inc.', realm: 'monsters-inc', type: 'hero',
+    emoji: '👁️',
+    shortBio: 'Confident, comedic, ambitious monster who represents perseverance',
+    aiDescription: 'Confident, comedic, ambitious. Works hard to prove himself. Represents perseverance and friendship. Great partner to Sully.',
+    objectives: [
+      'Solve the energy crisis using laughter, comedy tours across realms could power Monstropolis',
+      'Keep Sully focused and prevent Waternoose and Randall from reclaiming control',
+      'Get some credit, for once, be the one who saves the day, not Sully'
+    ],
+    powers: [
+      { id: 'laugh-energy', name: '😂 Laugh Floor', desc: 'Generate laugh energy from the committee itself, jokes and levity reduce the Unraveling (laughter is powerful magic)' },
+      { id: 'mike-plan', name: '📝 Mike\'s Plan', desc: 'Your detailed, over-prepared plan bypasses one procedural objection, it is literally documented to counter every objection' }
+    ]
+  },
+  {
+    id: 'sully', name: 'Sully', film: 'Monsters, Inc.', realm: 'monsters-inc', type: 'hero',
+    emoji: '🐾',
+    shortBio: 'Compassionate former top scarer turned leader, believes enemies can change',
+    aiDescription: 'Compassionate, credible leader. Believes enemies can change. Has strong political influence in Monstropolis. Driven to protect civilians and negotiate peace.',
+    objectives: [
+      'Keep Boo safe, the child-realm connections must be protected, not exploited',
+      'Find an ethical energy solution that doesn\'t rely on fear or exploitation',
+      'Prove to the committee that compassion is not weakness, it is the most powerful negotiating tool'
+    ],
+    powers: [
+      { id: 'monstropolis-authority', name: '🐾 Top Scarer Authority', desc: 'As the most famous monster in history, your endorsement of any directive dramatically increases its passage chance' },
+      { id: 'boo-connection', name: '🚪 Door to the Human World', desc: 'Re-establish the monster-child connection, generate clean laugh energy for Monsters Inc., solving their crisis' }
+    ]
+  },
+
+  // ── LAND OF THE DEAD ───────────────────────────────────────
+  {
+    id: 'ernesto', name: 'Ernesto de La Cruz', film: 'Coco', realm: 'land-of-dead', type: 'villain',
+    emoji: '🎸',
+    shortBio: 'Celebrated but fraudulent musician, will defend his stolen fame to the end',
+    aiDescription: 'Celebrated but secretly fraudulent musician. Stole his fame. Will selfishly defend himself and his reputation until the very end.',
+    objectives: [
+      'Ensure no investigation into the Land of the Dead exposes your stolen legacy',
+      'Use your celebrity status to position the Land of the Dead as a cultural powerhouse',
+      'Exploit the overpopulation crisis to expand your personal empire, more residents means more fans'
+    ],
+    powers: [
+      { id: 'celebrity-performance', name: '🎸 Spectacular Performance', desc: 'Your music captivates everyone present, all delegates are distracted for one turn, unable to act against you' },
+      { id: 'bell-tower', name: '🔔 Bell Tower', desc: 'Drop something heavy on a problem, a blunt, dramatic solution that stops an immediate threat but creates new ones' }
+    ]
+  },
+  {
+    id: 'miguel', name: 'Miguel Rivera', film: 'Coco', realm: 'land-of-dead', type: 'hero',
+    emoji: '🎵',
+    shortBio: '12-year-old bridge between the living and the dead, driven by culture and music',
+    aiDescription: '12-year-old who bridges the living and the dead. Passionate about music and cultural heritage. Values community and family deeply.',
+    objectives: [
+      'Reunite the dead of all realms with their living families through music',
+      'Expose Ernesto de La Cruz\'s fraud before he builds more power on a stolen foundation',
+      'Find a way for the Land of the Dead to expand without losing its cultural identity'
+    ],
+    powers: [
+      { id: 'remember-me', name: '🎵 Remember Me', desc: 'Play your song, every delegate remembers who they truly are and what they truly care about; breaks any deception or manipulation for one turn' },
+      { id: 'marigold-bridge', name: '🌸 Marigold Bridge', desc: 'Open a temporary passage between the living and the dead, a unique communication channel no other delegate can access' }
+    ]
+  },
+  {
+    id: 'oogie-boogie', name: 'Oogie Boogie', film: 'The Nightmare Before Christmas', realm: 'land-of-dead', type: 'villain',
+    emoji: '🎰',
+    shortBio: 'Pure chaos, loves fear, scares, and mayhem with no deeper motive',
+    aiDescription: 'Pure evil and chaos. Loves fear and Halloween for their own sake. No deeper motivation, just chaos, scares, and power games.',
+    objectives: [
+      'Make everything worse, chaos is the goal, not a side effect',
+      'Take over Halloween Town from Jack Skellington',
+      'Use the Unraveling to fill the world with permanent Halloween'
+    ],
+    powers: [
+      { id: 'snake-dice', name: '🎲 Snake Dice', desc: 'Gamble on chaos, roll the dice, random outcome (could dramatically help or hurt your cause)' },
+      { id: 'bug-swarm', name: '🪲 Bug Swarm', desc: 'Your bugs infest a location, it becomes unusable for any diplomatic activity for one turn' }
+    ]
+  },
+  {
+    id: 'jack-skellington', name: 'Jack Skellington', film: 'The Nightmare Before Christmas', realm: 'land-of-dead', type: 'hero',
+    emoji: '🕯️',
+    shortBio: 'Thoughtful Pumpkin King with supernatural power and genuine empathy',
+    aiDescription: 'Thoughtful, supernatural, genuinely empathetic. Has a following of ghoulish creatures. Seeks meaning beyond routine. Cares deeply for others.',
+    objectives: [
+      'Find the meaning of this crisis, there must be something deeper driving the Unraveling',
+      'Bridge Halloween Town and Christmas Town in a collaborative effort to restore holiday magic',
+      'Show that the spooky and the dead belong in the broader council of realms, not just the shadows'
+    ],
+    powers: [
+      { id: 'pumpkin-king', name: '🎃 Pumpkin King Decree', desc: 'Command the holiday realms, Christmas, Halloween, and all adjacent holidays act under your direction for one turn' },
+      { id: 'what-is-this', name: '🕯️ What\'s This?', desc: 'Your genuine wonder and curiosity disarms a tense confrontation, a brewing conflict is defused this turn' }
+    ]
+  },
+  {
+    id: 'hades', name: 'Hades', film: 'Hercules', realm: 'land-of-dead', type: 'villain',
+    emoji: '🔥',
+    shortBio: 'God of the Underworld, intelligent, patient, and resentful; plots through deals',
+    aiDescription: 'God of the Underworld. Intelligent, patient, resentful. Plots through deals, contracts, and alliances. Manipulative and scheming.',
+    objectives: [
+      'Use the Land of the Dead\'s overpopulation to justify a takeover of adjacent realms',
+      'Make a binding contract with as many delegates as possible, you own their commitments',
+      'Neutralize Hercules and reclaim your rightful place of power'
+    ],
+    powers: [
+      { id: 'binding-contract', name: '📜 Binding Contract', desc: 'A deal with Hades is unbreakable, lock any delegate into a commitment they cannot later reverse' },
+      { id: 'pain-and-panic', name: '😈 Pain and Panic', desc: 'Send your minions to sabotage a directive as it\'s being implemented, it takes effect badly, with unintended consequences' }
+    ]
+  },
+
+  // ── PIRATE / UNDERWATER LAND ───────────────────────────────
+  {
+    id: 'barbossa', name: 'Captain Barbossa', film: 'Pirates of the Caribbean', realm: 'pirate-land', type: 'villain',
+    emoji: '🏴‍☠️',
+    shortBio: 'Cursed immortal pirate captain, will stop at nothing to break his curse',
+    aiDescription: 'Cursed, immortal pirate captain. Driven by breaking his curse and maintaining command of the Black Pearl. Will stop at nothing.',
+    objectives: [
+      'Discover if the Loom of All Stories can break the Aztec Gold curse once and for all',
+      'Claim control of the Pirate Seas while the world is distracted',
+      'Raid the Princess Land treasury, they\'ll never be better defended than when they\'re in chaos'
+    ],
+    powers: [
+      { id: 'black-pearl', name: '🚢 Black Pearl', desc: 'The fastest ship in the realms, you arrive anywhere instantly and can evacuate or raid any coastal location' },
+      { id: 'immortal-crew', name: '💀 Immortal Crew', desc: 'Your cursed crew cannot be stopped by conventional force, they ignore any military directive directed at them' }
+    ]
+  },
+  {
+    id: 'captain-hook', name: 'Captain Hook', film: 'Peter Pan', realm: 'pirate-land', type: 'villain',
+    emoji: '🪝',
+    shortBio: 'Calculating pirate captain obsessed with revenge, rules through fear',
+    aiDescription: 'Calculating, prideful, obsessed with revenge against Peter Pan. Rules his crew through fear and hierarchy. Determined and controlled.',
+    objectives: [
+      'Finally, permanently defeat Peter Pan, Neverland drifting to Beast\'s Castle is your opportunity',
+      'Take control of the Pirate Land faction, Barbossa is not the only captain here',
+      'Use your crew\'s discipline and hierarchy to establish Pirate Land as a credible naval power'
+    ],
+    powers: [
+      { id: 'jolly-roger', name: '☠️ Jolly Roger', desc: 'Fly the flag, any realm near Pirate Land cannot pass a trade or peace directive without your approval' },
+      { id: 'ticktock', name: '⏰ Tick-Tock', desc: 'Set a deadline, a directive must be resolved this turn or it fails; no extensions, no stalling' }
+    ]
+  },
+  {
+    id: 'jack-sparrow', name: 'Jack Sparrow', film: 'Pirates of the Caribbean', realm: 'pirate-land', type: 'neutral',
+    emoji: '⚓',
+    shortBio: 'Morally dubious pirate who ultimately tends toward the heroes\' side',
+    aiDescription: 'Morally dubious, self-serving, values freedom and rum above politics. Ultimately tends toward the heroes. Clever and unpredictable.',
+    objectives: [
+      'Stay free, no realm authority has jurisdiction over Captain Jack Sparrow',
+      'Get the Black Pearl back (again) and acquire enough rum to survive whatever comes next',
+      'End up on the winning side, whichever side that turns out to be'
+    ],
+    powers: [
+      { id: 'savvy', name: '🧭 Savvy?', desc: 'Talk your way out of anything, reverse a consequence that was about to apply to you through sheer cunning' },
+      { id: 'parley', name: '⚓ Parley', desc: 'Invoke the right of Parley, no delegate can take hostile action against you for one turn, regardless of what you just did' }
+    ]
+  },
+  {
+    id: 'nemo', name: 'Nemo', film: 'Finding Nemo', realm: 'pirate-land', type: 'hero',
+    emoji: '🐠',
+    shortBio: 'Brave, impulsive clownfish who wants to protect the ocean and its creatures',
+    aiDescription: 'Brave, impulsive, acts before thinking. Values ocean protection and loyalty. Wants to protect sea animals from exploitation.',
+    objectives: [
+      'Ensure the ocean creatures have a voice in whatever governance emerges, they are being ignored',
+      'Stop any delegate from exploiting the sea realms while the boundaries are down',
+      'Find your way back to P. Sherman, 42 Wallaby Way, also stop the Unraveling'
+    ],
+    powers: [
+      { id: 'escape-tank', name: '🐠 EAC Current', desc: 'The East Australian Current, you can navigate anywhere in the ocean realms at impossible speed' },
+      { id: 'ocean-voice', name: '🌊 Voice of the Ocean', desc: 'All underwater creatures heed your call, the full force of the ocean backs your next directive' }
+    ]
+  },
+  {
+    id: 'dory', name: 'Dory', film: 'Finding Nemo', realm: 'pirate-land', type: 'hero',
+    emoji: '🐟',
+    shortBio: 'Optimistic, resilient fish with short-term memory loss, pure heart and determination',
+    aiDescription: 'Optimistic, friendly, determined. Has short-term memory loss. Her heart and persistence compensate for her memory. Never gives up.',
+    objectives: [
+      'Just keep swimming, whatever happens, keep moving forward',
+      'Help find the Loom, you might forget where you looked, but you\'ll never stop looking',
+      'Make sure everyone knows they are not alone, even when everything feels impossible'
+    ],
+    powers: [
+      { id: 'just-keep-swimming', name: '🐟 Just Keep Swimming', desc: 'Your resilience inspires, any directive you support cannot be killed by despair or defeatism; it always gets another vote' },
+      { id: 'whale-speak', name: '🐋 Whale Speak', desc: 'Call a whale, send a message to any part of any ocean-connected realm instantly' }
+    ]
+  },
+  {
+    id: 'ariel', name: 'Ariel', film: 'The Little Mermaid', realm: 'pirate-land', type: 'hero',
+    emoji: '🧜‍♀️',
+    shortBio: 'Curious, rebellious mermaid who craves exploration, freedom, and individuality',
+    aiDescription: 'Curious, rebellious, compassionate. Craves exploration and freedom. Impulsive but ultimately brave and true to herself.',
+    objectives: [
+      'Explore the newly-opened realm boundaries, this is the greatest collection of gadgets and gizmos ever assembled',
+      'Protect the ocean from the surface-world exploitation that has always been a threat',
+      'Forge a formal alliance between the underwater world and the land-based realms'
+    ],
+    powers: [
+      { id: 'thingamabobs', name: '🦀 Under the Sea Network', desc: 'Sebastian and the underwater network track everything, you have intelligence on any coastal or ocean-adjacent realm' },
+      { id: 'human-form', name: '🦵 Human Form', desc: 'Move freely between land and sea realms, you are uniquely able to negotiate on behalf of both worlds' }
+    ]
+  },
+  {
+    id: 'ursula', name: 'Ursula', film: 'The Little Mermaid', realm: 'pirate-land', type: 'villain',
+    emoji: '🐙',
+    shortBio: 'Banished sea witch who reads desires and turns them into leverage',
+    aiDescription: 'Banished sea witch. Reads people\'s desires and uses them against them. Persuasive and charming on the surface. Wants power and recognition above all.',
+    objectives: [
+      'Reclaim the sea kingdom, Triton banished you, but he\'s not here and the boundaries are down',
+      'Build a contract portfolio, every deal you make gives you power over the signatory',
+      'Become the sea\'s representative on whatever governing body runs the post-Unraveling world'
+    ],
+    powers: [
+      { id: 'poor-unfortunate-souls', name: '🐙 Poor Unfortunate Souls', desc: 'Offer a deal that is too good to refuse, one delegate signs a contract and owes you a future favor' },
+      { id: 'voice-steal', name: '🎤 Voice Steal', desc: 'Remove a delegate\'s ability to speak in committee for one turn, their arguments cannot be heard' }
+    ]
+  }
+];
+
+const getCharacterById = (id) => characters.find(c => c.id === id);
+const getCharactersByRealm = (realmId) => characters.filter(c => c.realm === realmId);
+const getHeroes = () => characters.filter(c => c.type === 'hero');
+const getVillains = () => characters.filter(c => c.type === 'villain');
+const realms = [
+  {
+    id: 'animal-kingdom',
+    name: 'Jungle / Animal Kingdom',
+    shortName: 'Animal Kingdom',
+    emoji: '🌿',
+    color: '#2d7a3a',
+    glowColor: '#4caf50',
+    description: 'A loosely connected set of states including Zootopia, the Pride Lands, Sherwood Forest, and the Jungle. Barely governs itself, with no real central authority. Being exploited by opportunists from the Real World and Twisted Domain.',
+    crisis: 'Political decentralization and exploitation by outsiders',
+    mapPos: { x: 22, y: 22 }
+  },
+  {
+    id: 'twisted-domain',
+    name: 'Twisted Domain',
+    shortName: 'Twisted Domain',
+    emoji: '💀',
+    color: '#6a1f8a',
+    glowColor: '#9c27b0',
+    description: 'The most dangerous and crime-ridden realm. Home to infamous villains who were forced out of other lands. Bitter resentment runs deep, especially toward the Princess Lands. The Unraveling is both a threat and an opportunity here.',
+    crisis: 'Internal power struggles and plans for revenge against Princess Land',
+    mapPos: { x: 50, y: 10 }
+  },
+  {
+    id: 'princess-land',
+    name: 'Princess Land',
+    shortName: 'Princess Land',
+    emoji: '👑',
+    color: '#c2185b',
+    glowColor: '#e91e63',
+    description: 'Rich, urbanized kingdoms connected through vast trade agreements. The wealthiest of all realms, but that wealth attracts pirates, returning villains, and power-hungry neighbors. The most politically complex realm.',
+    crisis: 'Increasing pirate raids and villain incursions from the Twisted Domain',
+    mapPos: { x: 78, y: 22 }
+  },
+  {
+    id: 'pirate-land',
+    name: 'Pirate / Underwater Land',
+    shortName: 'Pirate Land',
+    emoji: '🏴‍☠️',
+    color: '#1565c0',
+    glowColor: '#2196f3',
+    description: 'A vast sea with pockets of land at its fringes. Naval tradition where raiding is an accepted economy. Pirates have no allegiance to anyone, only gold. Mermaids and sea creatures share these waters and have their own stakes.',
+    crisis: 'Raids on Princess Land and disruption of underwater territories',
+    mapPos: { x: 89, y: 50 }
+  },
+  {
+    id: 'monsters-inc',
+    name: 'Monsters, Inc.',
+    shortName: 'Monsters Inc.',
+    emoji: '👾',
+    color: '#00695c',
+    glowColor: '#009688',
+    description: 'A small but unified world powered by the energy from children\'s screams. Now cut off from Earth by the Land of the Dead blocking the way. Facing the worst energy crisis in its existence, debate rages over exploitation vs. alternatives.',
+    crisis: 'Severe energy shortage after losing access to Earth children',
+    mapPos: { x: 78, y: 78 }
+  },
+  {
+    id: 'land-of-dead',
+    name: 'Land of the Dead',
+    shortName: 'Land of Dead',
+    emoji: '💀',
+    color: '#e65100',
+    glowColor: '#ff9800',
+    description: 'Previously isolated from the other realms, its population now swells as dead pour in from EVERY realm. Severe overpopulation, the Land of the Dead must find space to expand or face catastrophic collapse.',
+    crisis: 'Severe overpopulation as dead from all realms flood in',
+    mapPos: { x: 50, y: 90 }
+  },
+  {
+    id: 'real-world',
+    name: 'Real World (Pixar)',
+    shortName: 'Real World',
+    emoji: '🌍',
+    color: '#37474f',
+    glowColor: '#607d8b',
+    description: 'A grounded world similar to our own but with superheroes, talking toys, racing cars, and scientists. Views the other realms with a mix of unease and economic opportunity. Must decide: isolate or engage with the fantasy worlds?',
+    crisis: 'Deciding whether to isolate from or engage with the collapsing fantasy realms',
+    mapPos: { x: 11, y: 78 }
+  },
+  {
+    id: 'clubhouse',
+    name: 'The Clubhouse',
+    shortName: 'Clubhouse',
+    emoji: '🏠',
+    color: '#f57f17',
+    glowColor: '#ffc107',
+    description: 'The center of all realms, the hub all portals lead to. Mostly uninhabited despite being the epicenter of the universe. Home to the Bibbidi Bobbidi Bureau (the Fairy Godmothers). The Enchanted Archives, and the stolen Loom, were here. Whoever controls the Clubhouse controls the realms.',
+    crisis: 'Control of the Clubhouse is contested, whoever holds it controls all realm access',
+    mapPos: { x: 50, y: 50 }
+  },
+  {
+    id: 'shadow-realm',
+    name: 'The Shadow Realm',
+    shortName: 'Shadow Realm',
+    emoji: '🌑',
+    color: '#2d1b4e',
+    glowColor: '#7c5fb0',
+    description: 'The most ancient of worlds. No one knows how to enter; no one knows how to leave. Not bound spatially, it may be purely metaphysical. Mickey Mouse is said to be inside with the stolen Loom. Fabled to hold unique minerals with strange properties.',
+    crisis: 'Mickey Mouse may be inside with the stolen Loom, but no one knows how to get in',
+    mapPos: { x: 11, y: 22 }
+  }
+];
+
+const getRealmById = (id) => realms.find(r => r.id === id);
+
+// ── COMPONENTS ─────────────────────────────────────────────
+
+
+
+
+const ISLAND_SHAPES = {
+  'animal-kingdom': '62% 38% 55% 45% / 48% 52% 60% 40%',
+  'twisted-domain':  '40% 60% 38% 62% / 55% 45% 42% 58%',
+  'princess-land':   '55% 45% 62% 38% / 42% 58% 48% 52%',
+  'pirate-land':     '48% 52% 44% 56% / 60% 40% 55% 45%',
+  'monsters-inc':    '58% 42% 50% 50% / 44% 56% 52% 48%',
+  'land-of-dead':    '45% 55% 58% 42% / 52% 48% 40% 60%',
+  'real-world':      '50% 50% 45% 55% / 56% 44% 60% 40%',
+  'clubhouse':       '52% 48% 60% 40% / 40% 60% 52% 48%',
+  'shadow-realm':    '38% 62% 42% 58% / 48% 52% 38% 62%',
+};
+
+const ISLAND_SIZES = {
+  'animal-kingdom': { w: 90, h: 60 },
+  'twisted-domain':  { w: 70, h: 48 },
+  'princess-land':   { w: 84, h: 56 },
+  'pirate-land':     { w: 76, h: 50 },
+  'monsters-inc':    { w: 64, h: 44 },
+  'land-of-dead':    { w: 72, h: 48 },
+  'real-world':      { w: 80, h: 52 },
+  'clubhouse':       { w: 56, h: 56 },
+  'shadow-realm':    { w: 60, h: 40 },
+};
+
+const HOW_TO_PLAY = [
+  {
+    action: 'Address Committee',
+    desc: 'Speak in open debate. Other characters respond based on their own agendas. Heroes may cooperate; villains will scheme.'
+  },
+  {
+    action: 'Submit a Directive',
+    desc: 'Propose a formal action and put it to a vote. Each delegate votes yes, no, or abstain based on their character. If it passes, the consequence takes effect immediately.'
+  },
+  {
+    action: 'Crisis Note',
+    desc: 'Take a secret personal action that only you and the Crisis Director know about. Use your portfolio powers here. Consequences can ripple out into future turns.'
+  },
+  {
+    action: 'Bilateral Meeting',
+    desc: 'Pull any delegate aside for a private conversation. Characters speak more honestly in private and may offer deals they would never say in open session.'
+  },
+];
+
+function WelcomeScreen({ onStart }) {
+  const [hoveredRealm, setHoveredRealm] = useState(null);
+
+  const realmCharacterCounts = useMemo(() => {
+    const counts = {};
+    realms.forEach(r => {
+      counts[r.id] = characters.filter(c => c.realm === r.id).length;
+    });
+    return counts;
+  }, []);
+
+  const hoveredRealmData = hoveredRealm ? realms.find(r => r.id === hoveredRealm) : null;
+
+  return (
+    <>
+      <div className="ground" />
+      <div className="welcome">
+
+        {/* Header */}
+        <p className="welcome-emblem">Laguna Beach Model United Nations · Spring Intrasquad 2026</p>
+        <h1 className="welcome-title">Disney Summit</h1>
+        <p className="welcome-subtitle">The Unraveling</p>
+
+        <div className="deco-divider" style={{ width: 400, marginBottom: 36 }}>◆</div>
+
+        {/* Background lore */}
+        <div className="welcome-lore parchment-texture">
+          <p className="welcome-lore-heading">Background</p>
+          <p>
+            The Disney multiverse has always been kept in order by a single artifact hidden inside
+            the Clubhouse: <strong>The Loom of All Stories</strong>. It holds the boundaries between every
+            realm in place. Pirate Land stays at sea. Princess Land stays prosperous. Even the Twisted
+            Domain stays contained. Without it, the walls start coming down.
+          </p>
+          <p>
+            Last night, someone broke into the Enchanted Archives and took the Loom. Rumors point to
+            <strong> Mickey Mouse</strong>, who was banished to the Shadow Realm centuries ago after a
+            dispute with the Fairy Godmothers. Nobody can confirm it. What is clear is that
+            <strong> The Unraveling</strong> has already started: snow from Arendelle is bleeding into
+            Agrabah, Neverland is drifting toward Beast's Castle, and shadowy forces are pushing into
+            the Pride Lands from no known origin.
+          </p>
+          <p>
+            Two councils have assembled in response: the <strong>Kingdom Alliance</strong> made up of
+            heroes, and the <strong>House of Shadows</strong> made up of villains. Both sides need to
+            work together to stop the collapse, but everyone also has their own agenda. The choice of
+            what to do with that power is yours.
+          </p>
+        </div>
+
+        {/* How to play */}
+        <div className="welcome-howto">
+          <p className="welcome-section-heading">How to Play</p>
+          <p className="welcome-howto-intro">
+            You pick one character and play as them. The AI plays every other delegate in the room,
+            staying true to their personalities and hidden goals. There are four ways to act each turn:
+          </p>
+          <div className="howto-grid">
+            {HOW_TO_PLAY.map((item, i) => (
+              <div key={i} className="howto-card">
+                <div className="howto-num">{i + 1}</div>
+                <div>
+                  <div className="howto-action">{item.action}</div>
+                  <div className="howto-desc">{item.desc}</div>
+                </div>
+              </div>
+            ))}
+          </div>
+          <p className="welcome-howto-tip">
+            Watch the <strong>Unraveling meter</strong> at the top. Push it to 100% and the realms
+            collapse. Bring it down by passing good directives and making smart decisions.
+            Track the <strong>Loom Recovery meter</strong> separately. Get it to 100% and you
+            win by restoring order. Navigate between realms using the left panel to change the
+            context of who responds to you.
+          </p>
+        </div>
+
+        {/* Island map */}
+        <div className="welcome-map-section">
+          <p className="welcome-section-heading">The Realms</p>
+          <div className="island-map">
+            <div className="island-sea" />
+            {realms.map(r => {
+              const size = ISLAND_SIZES[r.id] || { w: 70, h: 46 };
+              const isHovered = hoveredRealm === r.id;
+              return (
+                <div
+                  key={r.id}
+                  className={`island-wrapper ${isHovered ? 'hovered' : ''}`}
+                  style={{
+                    left: `${r.mapPos.x}%`,
+                    top:  `${r.mapPos.y}%`,
+                    width:  size.w,
+                    height: size.h,
+                    transform: `translate(-50%, -50%)`,
+                  }}
+                  onMouseEnter={() => setHoveredRealm(r.id)}
+                  onMouseLeave={() => setHoveredRealm(null)}
+                >
+                  <div
+                    className="island-body"
+                    style={{
+                      borderRadius: ISLAND_SHAPES[r.id] || '55% 45% 60% 40% / 45% 55% 40% 60%',
+                    }}
+                  >
+                    <div
+                      className="island-terrain-layer"
+                      style={{
+                        borderRadius: 'inherit',
+                        background: `radial-gradient(ellipse at 38% 32%, ${r.glowColor} 0%, ${r.color} 50%, color-mix(in srgb, ${r.color} 60%, black) 100%)`,
+                      }}
+                    />
+                  </div>
+                  <div className="island-label">{r.shortName}</div>
+
+                  {isHovered && (
+                    <div className="island-tooltip">
+                      <div className="tooltip-title">{r.name}</div>
+                      <div className="tooltip-desc">{r.description}</div>
+                      <div className="tooltip-delegates">
+                        <strong>{realmCharacterCounts[r.id]} delegate{realmCharacterCounts[r.id] !== 1 ? 's' : ''}</strong>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className="deco-divider" style={{ width: 400, marginBottom: 32 }}>◆</div>
+
+        <button
+          className="btn btn-gold"
+          style={{ fontSize: '13px', padding: '13px 44px', letterSpacing: '0.16em' }}
+          onClick={onStart}
+        >
+          Choose Your Character
+        </button>
+
+        <p style={{ marginTop: 14, fontSize: 12, color: 'var(--ink-faint)', fontStyle: 'italic' }}>
+          65 playable characters across 9 realms
+        </p>
+      </div>
+    </>
+  );
+}
+
+
+
+
+const REALM_FILTERS = [{ id: 'all', label: 'All Realms' }, ...realms.map(r => ({ id: r.id, label: r.shortName }))];
+const TYPE_FILTERS  = [{ id: 'all', label: 'All' }, { id: 'hero', label: 'Heroes' }, { id: 'villain', label: 'Villains' }, { id: 'neutral', label: 'Neutral' }];
+
+function CharacterSelect({ onSelect, onBack }) {
+  const [realmFilter, setRealmFilter] = useState('all');
+  const [typeFilter,  setTypeFilter]  = useState('all');
+  const [search,      setSearch]      = useState('');
+
+  const filtered = useMemo(() => characters.filter(c => {
+    const realmOk  = realmFilter === 'all' || c.realm === realmFilter;
+    const typeOk   = typeFilter  === 'all' || c.type  === typeFilter;
+    const searchOk = !search || [c.name, c.film, c.shortBio].some(t => t.toLowerCase().includes(search.toLowerCase()));
+    return realmOk && typeOk && searchOk;
+  }), [realmFilter, typeFilter, search]);
+
+  return (
+    <>
+      <div className="ground" />
+      <div className="char-select">
+
+        <div className="char-select-header">
+          <div>
+            <h2>Court Registry</h2>
+            <p>{filtered.length} delegate{filtered.length !== 1 ? 's' : ''} · select your character · the AI plays all others</p>
+          </div>
+          <button className="btn btn-ghost" onClick={onBack}>Back</button>
+        </div>
+
+        {/* Search bar */}
+        <div className="char-search-bar">
+          <input
+            type="text"
+            className="char-search-input"
+            placeholder="Search by name, film, or description..."
+            value={search}
+            onChange={e => setSearch(e.target.value)}
+            autoFocus
+          />
+          {search && (
+            <button className="char-search-clear" onClick={() => setSearch('')}>Clear</button>
+          )}
+        </div>
+
+        {/* Filters */}
+        <div className="char-select-filters">
+          <div className="filter-row">
+            {TYPE_FILTERS.map(f => (
+              <button key={f.id} className={`filter-btn ${typeFilter === f.id ? 'active' : ''}`} onClick={() => setTypeFilter(f.id)}>
+                {f.label}
+              </button>
+            ))}
+          </div>
+          <div className="filter-row">
+            {REALM_FILTERS.map(f => (
+              <button key={f.id} className={`filter-btn ${realmFilter === f.id ? 'active' : ''}`} onClick={() => setRealmFilter(f.id)}>
+                {f.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Grid */}
+        <div className="char-select-grid">
+          {filtered.length === 0 && (
+            <div style={{ gridColumn: '1 / -1', textAlign: 'center', padding: '40px 0', color: 'var(--ink-dim)', fontStyle: 'italic' }}>
+              No characters match your search.
+            </div>
+          )}
+          {filtered.map(char => {
+            const realm = realms.find(r => r.id === char.realm);
+            return (
+              <div key={char.id} className={`char-card ${char.type}`} onClick={() => onSelect(char)}>
+                <div className="char-card-top">
+                  <span className={`char-faction-dot faction-${char.type}`} />
+                  <span className="char-card-name">{char.name}</span>
+                  <span className={`badge badge-${char.type}`}>{char.type}</span>
+                </div>
+                <div className="char-card-film">{char.film}</div>
+                {realm && (
+                  <div className="char-card-realm" style={{ color: realm.color }}>
+                    {realm.shortName}
+                  </div>
+                )}
+                <div className="char-card-bio">{char.shortBio}</div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </>
+  );
+}
+
+
+
+const REALM_NAMES = {
+  'animal-kingdom': 'Animal Kingdom', 'twisted-domain': 'Twisted Domain',
+  'princess-land': 'Princess Land', 'pirate-land': 'Pirate Land',
+  'monsters-inc': 'Monsters Inc.', 'land-of-dead': 'Land of Dead',
+  'real-world': 'Real World', 'clubhouse': 'Clubhouse', 'shadow-realm': 'Shadow Realm'
+};
+
+const MUN_ACTIONS = [
+  { id: 'gsl',        label: 'GSL Speech',    hint: 'Deliver your speech from the General Speakers List' },
+  { id: 'mod',        label: 'Mod Caucus',    hint: 'Motion for a moderated caucus — topic + time required' },
+  { id: 'unmod',      label: 'Unmod Caucus',  hint: 'Motion for an unmoderated caucus' },
+  { id: 'directive',  label: 'Directive',     hint: 'Submit a formal directive — the full committee votes' },
+  { id: 'crisis-note',label: 'Crisis Note',   hint: 'Private action sent to the crisis director — must be specific' },
+  { id: 'bilateral',  label: 'Bilateral',     hint: 'Request a private meeting with a specific delegate' },
+];
+
+function formatText(text) {
+  const parts = text.split(/(\*[^*]+\*)/g);
+  return parts.map((part, i) =>
+    part.startsWith('*') && part.endsWith('*')
+      ? <em key={i}>{part.slice(1, -1)}</em>
+      : part
+  );
+}
+
+// ── Committee transcript message components ───────────────────
+
+function ChairMessage({ text }) {
+  return (
+    <div className="transcript-chair">
+      <div className="transcript-role-label">Chair</div>
+      <div className="transcript-text">{formatText(text)}</div>
+    </div>
+  );
+}
+
+function DelegateMessage({ msg }) {
+  const realmName = REALM_NAMES[msg.realm] || msg.realm || '';
+  return (
+    <div className={`transcript-delegate faction-${msg.faction}`}>
+      <div className="transcript-delegate-header">
+        <span className="transcript-delegate-name">{msg.speaker}</span>
+        <span className="transcript-delegate-realm">{realmName}</span>
+        <span className={`transcript-faction-badge faction-${msg.faction}`}>{msg.faction}</span>
+      </div>
+      <div className="transcript-text">{formatText(msg.text)}</div>
+    </div>
+  );
+}
+
+function CrisisMessage({ text }) {
+  return (
+    <div className="transcript-crisis">
+      <div className="transcript-role-label transcript-crisis-label">Crisis Staff</div>
+      <div className="transcript-text">{formatText(text)}</div>
+    </div>
+  );
+}
+
+function PlayerMessage({ characterName, actionLabel, text }) {
+  return (
+    <div className="transcript-player">
+      <div className="transcript-player-header">
+        <span className="transcript-player-name">{characterName}</span>
+        <span className="transcript-player-action">{actionLabel}</span>
+      </div>
+      <div className="transcript-text">{formatText(text)}</div>
+    </div>
+  );
+}
+
+function VoteDisplay({ vote }) {
+  if (!vote) return null;
+  const passed = vote.result === 'passed';
+  return (
+    <div className="vote-display">
+      <div className="vote-motion-text">{vote.motion}</div>
+      <div className="vote-columns">
+        <div className="vote-col">
+          <div className="vote-col-header yea">In Favor ({vote.yeas?.length || 0})</div>
+          <div className="vote-name-list">{(vote.yeas || []).join(', ')}</div>
+        </div>
+        <div className="vote-col">
+          <div className="vote-col-header nay">Against ({vote.nays?.length || 0})</div>
+          <div className="vote-name-list">{(vote.nays || []).join(', ')}</div>
+        </div>
+        {vote.abstentions?.length > 0 && (
+          <div className="vote-col">
+            <div className="vote-col-header abs">Abstentions ({vote.abstentions.length})</div>
+            <div className="vote-name-list">{vote.abstentions.join(', ')}</div>
+          </div>
+        )}
+      </div>
+      <div className={`vote-result ${passed ? 'vote-passed' : 'vote-failed'}`}>
+        {passed ? 'Motion Carries' : 'Motion Fails'} — {vote.margin}
+      </div>
+    </div>
+  );
+}
+
+function ConsequenceMessage({ text }) {
+  return (
+    <div className="transcript-consequence">
+      <div className="transcript-role-label">Consequence</div>
+      <div className="transcript-text">{text}</div>
+    </div>
+  );
+}
+
+function CrisisNoteResponse({ msg }) {
+  return (
+    <div className="transcript-director-note">
+      <div className="transcript-role-label">Crisis Director — Eyes Only</div>
+      <div className="transcript-text">{formatText(msg.directorNote)}</div>
+      {msg.whisperHint && (
+        <div className="transcript-whisper">{msg.whisperHint}</div>
+      )}
+    </div>
+  );
+}
+
+function BilateralResponse({ msg }) {
+  return (
+    <div className="transcript-bilateral">
+      <div className="transcript-delegate-header">
+        <span className="transcript-delegate-name">{msg.character}</span>
+        <span className="transcript-player-action">Private Session</span>
+      </div>
+      <div className="transcript-text">{formatText(msg.text)}</div>
+      {msg.dealOffered && (
+        <div className="transcript-deal">
+          <strong>Offer on the table:</strong> {msg.dealOffered}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function NewCrisisMessage({ text }) {
+  return (
+    <div className="transcript-crisis">
+      <div className="transcript-role-label transcript-crisis-label">New Crisis Developing</div>
+      <div className="transcript-text">{text}</div>
+    </div>
+  );
+}
+
+// Intro session card
+const INTRO_SESSION = {
+  type: 'intro',
+  chairText: 'The committee will come to order. This is an emergency session of the Disney Summit crisis committee. The Loom of All Stories has been stolen from the Enchanted Archives. Realm boundaries are destabilizing. All delegates have been called to session. The General Speakers List is now open. Delegates wishing to speak will be recognized in order. You may also motion for a moderated or unmoderated caucus, submit a directive, or send a crisis note to the dais.'
+};
+
+// ── Main component ────────────────────────────────────────────
+
+function ChatInterface({
+  playerCharacter, currentRealm, realm, gameState,
+  onUnravelingChange, onLoomChange, onNewCrisis, onNewEvent, onLogEntry, onAddAlliance
+}) {
+  const [transcript, setTranscript] = useState([INTRO_SESSION]);
+  const [input, setInput] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [actionType, setActionType] = useState('gsl');
+  const [bilateralTarget, setBilateralTarget] = useState('');
+  const [modTopic, setModTopic] = useState('');
+  const [modTime, setModTime] = useState('5 minutes total, 30 seconds per speaker');
+  const [unmodTime, setUnmodTime] = useState('10 minutes');
+  const endRef = useRef(null);
+  const textareaRef = useRef(null);
+  const historyRef = useRef([]);
+
+  useEffect(() => {
+    endRef.current?.scrollIntoView({ behavior: 'smooth' });
+  }, [transcript, loading]);
+
+  useEffect(() => {
+    const ta = textareaRef.current;
+    if (!ta) return;
+    ta.style.height = 'auto';
+    ta.style.height = Math.min(ta.scrollHeight, 130) + 'px';
+  }, [input]);
+
+  function usePower(power) {
+    setInput(`Portfolio Power: ${power.name}\n\nAction description: ${power.desc}\n\nSpecific execution plan: `);
+    setActionType('crisis-note');
+    textareaRef.current?.focus();
+  }
+
+  async function send() {
+    const text = input.trim();
+    if (!text || loading) return;
+    if (actionType === 'bilateral' && !bilateralTarget) return;
+    if (actionType === 'mod' && !modTopic.trim()) return;
+
+    setInput('');
+
+    const actionLabel = MUN_ACTIONS.find(a => a.id === actionType)?.label || 'GSL Speech';
+
+    // Add player message to transcript
+    setTranscript(prev => [...prev, {
+      type: 'player',
+      characterName: playerCharacter.name,
+      actionLabel,
+      text: actionType === 'bilateral' ? `[To ${bilateralTarget}] ${text}` : text
+    }]);
+
+    // Build history entry
+    const userMsg = { role: 'user', content: text };
+    historyRef.current = [...historyRef.current, userMsg];
+
+    setLoading(true);
+    try {
+      const res = await fetch('http://localhost:3001/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          messages: historyRef.current,
+          playerCharacter: {
+            id: playerCharacter.id,
+            name: playerCharacter.name,
+            type: playerCharacter.type,
+            realm: playerCharacter.realm,
+            aiDescription: playerCharacter.aiDescription
+          },
+          currentRealm,
+          gameState,
+          actionType,
+          bilateralTarget: actionType === 'bilateral' ? bilateralTarget : null,
+          modTopic: actionType === 'mod' ? modTopic : null,
+          modTime: actionType === 'mod' ? modTime : null,
+          unmodTime: actionType === 'unmod' ? unmodTime : null,
+        })
+      });
+
+      if (!res.ok) throw new Error(`Server error ${res.status}`);
+      const data = await res.json();
+
+      const newEntries = [];
+
+      // Handle crisis-note specific response
+      if (data.type === 'crisis-note') {
+        newEntries.push({ type: 'crisis-note', ...data });
+        const summary = data.directorNote?.slice(0, 80) + '...';
+        historyRef.current = [...historyRef.current, { role: 'assistant', content: `[Crisis Director]: ${data.directorNote}` }];
+        if (onLogEntry) onLogEntry({ type: 'note', text: `Crisis note result: ${summary}` });
+
+      // Handle bilateral specific response
+      } else if (data.type === 'bilateral') {
+        newEntries.push({ type: 'bilateral', ...data });
+        historyRef.current = [...historyRef.current, { role: 'assistant', content: `[${data.character} privately]: ${data.text}` }];
+        if (onLogEntry) onLogEntry({ type: 'bilateral', text: `Bilateral with ${data.character}.` });
+
+      // Handle standard session response
+      } else if (data.session?.length) {
+        // Vote display comes first if present
+        if (data.vote) {
+          newEntries.push({ type: 'vote', vote: data.vote });
+        }
+
+        // Session messages (chair, delegates, crisis)
+        for (const msg of data.session) {
+          newEntries.push({ type: 'session-msg', ...msg });
+        }
+
+        // Consequence
+        if (data.consequence) {
+          newEntries.push({ type: 'consequence', text: data.consequence });
+        }
+
+        // Build history summary
+        const summary = data.session.map(m =>
+          m.role === 'chair' ? `Chair: ${m.text}` :
+          m.role === 'delegate' ? `${m.speaker}: ${m.text}` :
+          m.role === 'crisis' ? `[Crisis]: ${m.text}` : ''
+        ).filter(Boolean).join('\n');
+        historyRef.current = [...historyRef.current, { role: 'assistant', content: summary }];
+
+        // Log directive
+        if (actionType === 'directive' && data.vote) {
+          if (onLogEntry) onLogEntry({ type: 'directive', text: `${data.vote.motion} — ${data.vote.result} ${data.vote.margin}` });
+        }
+      }
+
+      // New crisis
+      if (data.newCrisis) {
+        newEntries.push({ type: 'new-crisis', text: data.newCrisis });
+        onNewCrisis(data.newCrisis);
+        if (onLogEntry) onLogEntry({ type: 'crisis', text: data.newCrisis });
+      }
+
+      setTranscript(prev => [...prev, ...newEntries]);
+
+      if (data.unravelingChange) onUnravelingChange(data.unravelingChange);
+      if (data.loomChange && onLoomChange) onLoomChange(data.loomChange);
+      if (data.consequence) onNewEvent(data.consequence);
+
+    } catch (err) {
+      setTranscript(prev => [...prev, {
+        type: 'session-msg',
+        role: 'crisis',
+        text: `Connection error: ${err.message}. Check that the backend is running on port 3001.`
+      }]);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  function handleKeyDown(e) {
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); }
+  }
+
+  const canSend = input.trim() && !loading
+    && (actionType !== 'bilateral' || bilateralTarget)
+    && (actionType !== 'mod' || modTopic.trim());
+
+  const powers = playerCharacter.powers || [];
+
+  const sendLabels = {
+    gsl: 'Deliver Speech', mod: 'Motion', unmod: 'Motion',
+    directive: 'Submit Directive', 'crisis-note': 'Send Note', bilateral: 'Meet'
+  };
+
+  const placeholders = {
+    gsl: `Write your speech. State your position clearly and what you want the committee to do.`,
+    mod: `Your opening remarks for this moderated caucus.`,
+    unmod: `Briefly justify the unmoderated caucus to the committee.`,
+    directive: `Write your directive with specific operative clauses. Start with what the directive calls upon the committee to do.`,
+    'crisis-note': `Describe your secret action in detail: what you are doing, who specifically is involved (by name), exactly where, using what resources, and how it stays hidden. Vague notes will be rejected by the director.`,
+    bilateral: bilateralTarget ? `What do you say to ${bilateralTarget} in private?` : 'Select a delegate above first.'
+  };
+
+  // Render each transcript entry
+  function renderEntry(entry, i) {
+    switch (entry.type) {
+      case 'intro':
+        return <ChairMessage key={i} text={entry.chairText} />;
+      case 'player':
+        return <PlayerMessage key={i} characterName={entry.characterName} actionLabel={entry.actionLabel} text={entry.text} />;
+      case 'session-msg':
+        if (entry.role === 'chair') return <ChairMessage key={i} text={entry.text} />;
+        if (entry.role === 'delegate') return <DelegateMessage key={i} msg={entry} />;
+        if (entry.role === 'crisis') return <CrisisMessage key={i} text={entry.text} />;
+        return null;
+      case 'vote':
+        return <VoteDisplay key={i} vote={entry.vote} />;
+      case 'consequence':
+        return <ConsequenceMessage key={i} text={entry.text} />;
+      case 'crisis-note':
+        return <CrisisNoteResponse key={i} msg={entry} />;
+      case 'bilateral':
+        return <BilateralResponse key={i} msg={entry} />;
+      case 'new-crisis':
+        return <NewCrisisMessage key={i} text={entry.text} />;
+      default:
+        return null;
+    }
+  }
+
+  return (
+    <div className="chat-area">
+      {/* Realm + session header */}
+      <div className="session-header">
+        <div className="session-header-left">
+          <span className="session-realm-name">{realm.name}</span>
+          <span className="session-realm-crisis">{realm.crisis}</span>
+        </div>
+        <div className="session-header-right">
+          <span className="session-turn">Turn {gameState.turn}</span>
+        </div>
+      </div>
+
+      {/* Action tabs */}
+      <div className="action-tabs">
+        {MUN_ACTIONS.map(a => (
+          <button
+            key={a.id}
+            className={`action-tab ${actionType === a.id ? 'active' : ''}`}
+            onClick={() => setActionType(a.id)}
+            title={a.hint}
+          >
+            {a.label}
+          </button>
+        ))}
+      </div>
+
+      {/* Mod fields */}
+      {actionType === 'mod' && (
+        <div className="caucus-fields">
+          <div className="caucus-field">
+            <label className="caucus-label">Topic</label>
+            <input className="caucus-input" value={modTopic} onChange={e => setModTopic(e.target.value)} placeholder="e.g. Loom Recovery Strategy" />
+          </div>
+          <div className="caucus-field">
+            <label className="caucus-label">Time</label>
+            <input className="caucus-input" value={modTime} onChange={e => setModTime(e.target.value)} />
+          </div>
+        </div>
+      )}
+
+      {/* Unmod time */}
+      {actionType === 'unmod' && (
+        <div className="caucus-fields">
+          <div className="caucus-field">
+            <label className="caucus-label">Duration</label>
+            <input className="caucus-input" value={unmodTime} onChange={e => setUnmodTime(e.target.value)} />
+          </div>
+        </div>
+      )}
+
+      {/* Bilateral target */}
+      {actionType === 'bilateral' && (
+        <div className="bilateral-picker">
+          <span className="caucus-label" style={{ flexShrink: 0 }}>Meet with</span>
+          <select className="bilateral-select" value={bilateralTarget} onChange={e => setBilateralTarget(e.target.value)}>
+            <option value="">Select a delegate</option>
+            {characters
+              .filter(c => c.id !== playerCharacter.id)
+              .sort((a, b) => a.name.localeCompare(b.name))
+              .map(c => (
+                <option key={c.id} value={c.name}>
+                  {c.name} — {c.type}, {REALM_NAMES[c.realm] || c.realm}
+                </option>
+              ))}
+          </select>
+        </div>
+      )}
+
+      {/* Portfolio powers */}
+      {powers.length > 0 && (
+        <div className="powers-bar">
+          <span className="powers-bar-label">Portfolio Powers</span>
+          {powers.map(p => (
+            <button key={p.id} className="power-btn" onClick={() => usePower(p)} title={p.desc}>
+              {p.name}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {/* Committee transcript */}
+      <div className="chat-messages">
+        {transcript.map((entry, i) => renderEntry(entry, i))}
+        {loading && (
+          <div className="session-loading">
+            <span>
+              {actionType === 'directive' ? 'Roll call in progress' :
+               actionType === 'crisis-note' ? 'Crisis Director reviewing note' :
+               actionType === 'bilateral' ? `${bilateralTarget || 'Delegate'} is listening` :
+               actionType === 'mod' ? 'Committee votes on the motion' :
+               actionType === 'unmod' ? 'Committee votes on the motion' :
+               'Committee in session'}
+            </span>
+            <div className="dots"><span /><span /><span /></div>
+          </div>
+        )}
+        <div ref={endRef} />
+      </div>
+
+      {/* Input */}
+      <div className="chat-input-area">
+        <div className="chat-input-row">
+          <div className="chat-input-wrap">
+            <label className="chat-input-label">
+              {playerCharacter.name} — {MUN_ACTIONS.find(a => a.id === actionType)?.hint}
+            </label>
+            <textarea
+              ref={textareaRef}
+              className="chat-textarea"
+              value={input}
+              onChange={e => setInput(e.target.value)}
+              onKeyDown={handleKeyDown}
+              placeholder={placeholders[actionType]}
+              disabled={loading || (actionType === 'bilateral' && !bilateralTarget)}
+              rows={2}
+            />
+          </div>
+          <button className="btn btn-send" onClick={send} disabled={!canSend}>
+            {loading ? '...' : sendLabels[actionType] || 'Send'}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+
+
+const LOG_LABELS = {
+  directive:  'Directive',
+  crisis:     'New Crisis',
+  alliance:   'Alliance',
+  note:       'Crisis Note',
+  bilateral:  'Bilateral',
+  event:      'Event',
+};
+
+const LOG_COLORS = {
+  directive: '#1b3560',
+  crisis:    '#7a1818',
+  alliance:  '#27672a',
+  note:      '#4a3818',
+  bilateral: '#1b3560',
+  event:     '#6a5020',
+};
+
+function TopbarMeter({ progress }) {
+  const color = progress < 40 ? '#4a9a50' : progress < 70 ? '#c4913c' : '#a02020';
+  return (
+    <div className="topbar-meter-wrap">
+      <span className="topbar-meter-label">Unraveling</span>
+      <div className="topbar-meter-track">
+        <div className="topbar-meter-fill" style={{ width: `${progress}%`, background: color }} />
+      </div>
+      <span style={{ fontSize: 11, color, fontWeight: 700, minWidth: 28 }}>{progress}%</span>
+    </div>
+  );
+}
+
+function GameScreen({
+  playerCharacter, currentRealm, setCurrentRealm,
+  gameState, onUnravelingChange, onLoomChange,
+  onNewCrisis, onNewEvent, onLogEntry, onAddAlliance, onRestart
+}) {
+  const realm = getRealmById(currentRealm) || realms[7];
+
+  const unravelColor = gameState.unravelingProgress < 40 ? '#4a9a50'
+    : gameState.unravelingProgress < 70 ? '#c4913c' : '#a02020';
+
+  return (
+    <>
+      <div className="ground" />
+      <div className="game-screen">
+
+        {/* Topbar */}
+        <div className="game-topbar">
+          <span className="topbar-title">Disney Summit</span>
+          <div className="topbar-divider" />
+          <div className="topbar-player">
+            <span style={{ fontFamily: 'var(--font-display)', fontSize: 13, color: 'var(--parch)' }}>
+              {playerCharacter.name}
+            </span>
+            <span className={`badge badge-${playerCharacter.type}`}>{playerCharacter.type}</span>
+          </div>
+          <div className="topbar-spacer" />
+          <TopbarMeter progress={gameState.unravelingProgress} />
+          <div className="topbar-divider" />
+          <span style={{ fontSize: 11, color: 'var(--ink-faint)', letterSpacing: '0.06em' }}>
+            Turn {gameState.turn}
+          </span>
+          <div className="topbar-divider" />
+          <button className="btn btn-ghost" style={{ fontSize: 10, padding: '4px 12px', letterSpacing: '0.1em' }} onClick={onRestart}>
+            Restart
+          </button>
+        </div>
+
+        {/* Left panel: realm nav + committee log */}
+        <nav className="realm-nav">
+          <span className="realm-nav-heading">Navigate Realms</span>
+          {realms.map(r => (
+            <div
+              key={r.id}
+              className={`realm-nav-item ${currentRealm === r.id ? 'active' : ''}`}
+              onClick={() => setCurrentRealm(r.id)}
+              title={r.description}
+            >
+              <span
+                className="realm-dot"
+                style={{ background: r.color }}
+              />
+              <span className="realm-name">{r.shortName}</span>
+            </div>
+          ))}
+
+          {/* Committee Log */}
+          <div className="committee-log">
+            <div className="committee-log-heading">Session Log</div>
+            <div className="committee-log-entries">
+              {gameState.committeeLog.map((entry, i) => (
+                <div key={i} className="log-entry">
+                  <div className="log-entry-header">
+                    <span className="log-turn">T{entry.turn}</span>
+                    <span className="log-type" style={{ color: LOG_COLORS[entry.type] || '#6a5020' }}>
+                      {LOG_LABELS[entry.type] || entry.type}
+                    </span>
+                  </div>
+                  <div className="log-text">{entry.text}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="realm-nav-footer">
+            <span className="small-caps" style={{ display: 'block', marginBottom: 4, color: 'var(--gold-dim)' }}>Your Realm</span>
+            <div className="realm-nav-home">
+              <span>{realms.find(r => r.id === playerCharacter.realm)?.shortName}</span>
+            </div>
+          </div>
+        </nav>
+
+        {/* Chat transcript */}
+        <ChatInterface
+          playerCharacter={playerCharacter}
+          currentRealm={currentRealm}
+          realm={realm}
+          gameState={gameState}
+          onUnravelingChange={onUnravelingChange}
+          onLoomChange={onLoomChange}
+          onNewCrisis={onNewCrisis}
+          onNewEvent={onNewEvent}
+          onLogEntry={onLogEntry}
+          onAddAlliance={onAddAlliance}
+        />
+
+        {/* HUD dossier */}
+        <aside className="hud">
+          <div className="hud-section">
+            <div className="hud-section-title">Character</div>
+            <div className="hud-player-card">
+              <div>
+                <div className="hud-player-name">{playerCharacter.name}</div>
+                <div className="hud-player-role">{playerCharacter.film}</div>
+                <div style={{ marginTop: 5 }}>
+                  <span className={`badge badge-${playerCharacter.type} on-parch`}>{playerCharacter.type}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="hud-section">
+            <div className="hud-section-title">The Unraveling</div>
+            <div className="hud-meter-track">
+              <div className="hud-meter-fill" style={{ width: `${gameState.unravelingProgress}%`, background: `linear-gradient(90deg, ${unravelColor}88, ${unravelColor})` }} />
+            </div>
+            <div className="hud-meter-label">
+              <span>Stable</span>
+              <span style={{ color: unravelColor, fontWeight: 700 }}>{gameState.unravelingProgress}%</span>
+              <span>Collapse</span>
+            </div>
+            {gameState.unravelingProgress >= 80 && (
+              <div style={{ fontSize: 11, color: '#a02020', fontStyle: 'italic', textAlign: 'center' }}>
+                The realms are close to total collapse.
+              </div>
+            )}
+          </div>
+
+          <div className="hud-section">
+            <div className="hud-section-title">Loom Recovery</div>
+            <div className="hud-meter-track">
+              <div className="hud-meter-fill" style={{ width: `${gameState.loomProgress}%`, background: 'linear-gradient(90deg, rgba(196,145,60,0.5), #c4913c)' }} />
+            </div>
+            <div className="hud-meter-label">
+              <span>Missing</span>
+              <span style={{ color: 'var(--gold)', fontWeight: 700 }}>{gameState.loomProgress}%</span>
+              <span>Restored</span>
+            </div>
+            {gameState.loomProgress >= 100 && (
+              <div style={{ fontSize: 11, color: 'var(--gold)', fontFamily: 'var(--font-display)', textAlign: 'center' }}>
+                The Loom of All Stories is restored.
+              </div>
+            )}
+          </div>
+
+          <div className="hud-section">
+            <div className="hud-section-title">Session</div>
+            <div className="turn-counter">{gameState.turn}</div>
+            <div className="turn-label">Turns Elapsed</div>
+          </div>
+
+          {playerCharacter.objectives?.length > 0 && (
+            <div className="hud-section">
+              <div className="hud-section-title">Objectives</div>
+              {playerCharacter.objectives.map((obj, i) => (
+                <div key={i} className="objective-item">
+                  <span className="objective-num">{i + 1}</span>
+                  <span>{obj}</span>
+                </div>
+              ))}
+            </div>
+          )}
+
+          <div className="hud-section">
+            <div className="hud-section-title">Active Crises</div>
+            {gameState.activeCrises.slice(0, 4).map((crisis, i) => (
+              <div key={i} className="crisis-item">{crisis}</div>
+            ))}
+          </div>
+
+          <div className="hud-section">
+            <div className="hud-section-title">Alliances</div>
+            {gameState.alliances.length === 0
+              ? <div className="no-alliances">None formed. Try a bilateral meeting.</div>
+              : gameState.alliances.map((a, i) => <div key={i} className="alliance-item">{a}</div>)
+            }
+          </div>
+        </aside>
+      </div>
+    </>
+  );
+}
+
+
+
+
+
+
+const INITIAL_GAME_STATE = {
+  unravelingProgress: 20,
+  loomProgress: 0,
+  turn: 1,
+  alliances: [],
+  activeCrises: [
+    'Snow from Arendelle bleeding into Agrabah',
+    'Neverland drifting near Beast\'s Castle',
+    'Pride Lands encroached by shadowy forces',
+    'Clubhouse portals are misfiring, sending characters to wrong realms'
+  ],
+  recentEvents: ['The Loom of All Stories has been stolen from the Enchanted Archives'],
+  committeeLog: [
+    { turn: 0, type: 'event', text: 'Summit convened. The Loom of All Stories is missing and the Unraveling has begun.' }
+  ]
+};
+
+function App() {
+  const [screen, setScreen] = useState('welcome');
+  const [playerCharacter, setPlayerCharacter] = useState(null);
+  const [currentRealm, setCurrentRealm] = useState(null);
+  const [gameState, setGameState] = useState(INITIAL_GAME_STATE);
+
+  function handleCharacterSelect(character) {
+    setPlayerCharacter(character);
+    setCurrentRealm(character.realm);
+    setScreen('game');
+  }
+
+  function handleUnravelingChange(delta) {
+    setGameState(prev => ({
+      ...prev,
+      unravelingProgress: Math.max(0, Math.min(100, prev.unravelingProgress + delta)),
+      turn: prev.turn + 1
+    }));
+  }
+
+  function handleLoomChange(delta) {
+    setGameState(prev => ({
+      ...prev,
+      loomProgress: Math.max(0, Math.min(100, prev.loomProgress + delta))
+    }));
+  }
+
+  function handleNewCrisis(crisis) {
+    if (!crisis) return;
+    setGameState(prev => ({
+      ...prev,
+      activeCrises: [crisis, ...prev.activeCrises].slice(0, 6),
+      recentEvents: [crisis, ...prev.recentEvents].slice(0, 8),
+      committeeLog: [
+        { turn: prev.turn, type: 'crisis', text: crisis },
+        ...prev.committeeLog
+      ].slice(0, 40)
+    }));
+  }
+
+  function handleNewEvent(event) {
+    if (!event) return;
+    setGameState(prev => ({
+      ...prev,
+      recentEvents: [event, ...prev.recentEvents].slice(0, 8)
+    }));
+  }
+
+  function handleLogEntry(entry) {
+    setGameState(prev => ({
+      ...prev,
+      committeeLog: [
+        { turn: prev.turn, ...entry },
+        ...prev.committeeLog
+      ].slice(0, 40)
+    }));
+  }
+
+  function handleAddAlliance(alliance) {
+    setGameState(prev => ({
+      ...prev,
+      alliances: [...new Set([...prev.alliances, alliance])],
+      committeeLog: [
+        { turn: prev.turn, type: 'alliance', text: `Alliance formed: ${alliance}` },
+        ...prev.committeeLog
+      ].slice(0, 40)
+    }));
+  }
+
+  if (screen === 'welcome') return <WelcomeScreen onStart={() => setScreen('character-select')} />;
+  if (screen === 'character-select') return <CharacterSelect onSelect={handleCharacterSelect} onBack={() => setScreen('welcome')} />;
+
+  return (
+    <GameScreen
+      playerCharacter={playerCharacter}
+      currentRealm={currentRealm}
+      setCurrentRealm={setCurrentRealm}
+      gameState={gameState}
+      onUnravelingChange={handleUnravelingChange}
+      onLoomChange={handleLoomChange}
+      onNewCrisis={handleNewCrisis}
+      onNewEvent={handleNewEvent}
+      onLogEntry={handleLogEntry}
+      onAddAlliance={handleAddAlliance}
+      onRestart={() => {
+        setScreen('welcome');
+        setPlayerCharacter(null);
+        setCurrentRealm(null);
+        setGameState(INITIAL_GAME_STATE);
+      }}
+    />
+  );
+}
+
+const root = ReactDOM.createRoot(document.getElementById('root'));
+root.render(<App />);
+</script>
+</body>
+</html>
